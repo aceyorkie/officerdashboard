@@ -1,0 +1,244 @@
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    background-color: #f9f9f9;
+}
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px;
+    font-family: "Roboto", serif;
+}
+
+.nav-left .logo {
+    height: 40px;
+}
+
+.text2 {
+    font-family: "Poppins", sans-serif;
+    text-align: center;
+    
+}
+
+.org {
+    margin-top: 90px;
+    font-weight: 200;
+    font-size: 15px;
+}
+.what{
+    font-weight: 200;
+    margin: 0;
+    margin-bottom: 10px;
+    text-align: left;
+    color: maroon;
+}
+
+.descrip {
+    font-weight: 600;
+    color: rgb(41, 41, 41);
+    margin-bottom: 0%;
+}
+
+.rep {
+    font-size: 70px;
+    background-image: linear-gradient(to right, #DACE4E 10%, #BC0000 90%);
+    -webkit-background-clip: text;
+    color: transparent;
+    font-weight: 600;
+    margin-top: 0%;
+    margin-bottom: 0%;
+}
+
+.nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+}
+
+.nav-center a,
+.nav-right a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    margin: 0 15px;
+}
+
+.nav-right a:hover {
+    color: #7b0000;
+}
+
+.nav-center a:hover {
+    color: #7b0000;
+}
+
+.Greetings{
+    margin-top: 90px;
+    margin-bottom: 10px;
+    width: 600px;
+    position: relative;
+    z-index: 0;
+}
+
+.body-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    height: auto;
+    position: relative;
+}
+.posting{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    height: auto;
+    position: relative;
+}
+
+.btn{
+    font-family: "Inter", serif;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+    background-color: maroon;
+    color: white;
+    border: maroon 0.2em solid;
+    border-radius: 20px;
+    transition: all 0.6s ease;
+}
+
+.btn:hover {
+    background-color: white;
+    cursor: pointer;
+    color: maroon;
+}
+
+.btn::after {
+    content: "+";
+    font-size: 15px;
+    margin-left: 10px ;
+}
+
+footer {
+    background-color: maroon;
+    color: white;
+    margin-top: 200px;
+    padding: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+    position: relative;
+}
+
+.footer-left {
+    display: flex;
+    align-items: center; 
+}
+
+.footer-left p {
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    margin-left: 30px;
+    
+}
+
+.footer-right {
+    display: flex;
+    justify-content: flex-end;
+    gap: 30px;
+}
+
+.footer-right a {
+    text-decoration: none;
+    text-align: right;
+    font-family: "Montserrat", sans-serif;
+    color: white;
+}
+
+.footer-content .logo {
+    height: 40px;
+}
+
+/* From Uiverse.io by vinodjangid07 */ 
+.button {
+  width: 50px;
+  height: 50px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: maroon;
+  border-radius: 50%;
+  cursor: pointer;
+  transition-duration: .3s;
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.13);
+  border: none;
+}
+
+.bell {
+  width: 18px;
+}
+
+.bell path {
+  fill: white;
+}
+
+.button:hover {
+  background-color: rgb(105, 104, 104);
+}
+
+.button:hover .bell {
+  animation: bellRing 0.9s both;
+}
+
+/* bell ringing animation keyframes*/
+@keyframes bellRing {
+  0%,
+  100% {
+    transform-origin: top;
+  }
+
+  15% {
+    transform: rotateZ(10deg);
+  }
+
+  30% {
+    transform: rotateZ(-10deg);
+  }
+
+  45% {
+    transform: rotateZ(5deg);
+  }
+
+  60% {
+    transform: rotateZ(-5deg);
+  }
+
+  75% {
+    transform: rotateZ(2deg);
+  }
+}
+
+.button:active {
+  transform: scale(0.8);
+}
+
+.notif-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background-color: white;
+    color: maroon;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 3px 6px;
+    text-align: center;
+}
+
+

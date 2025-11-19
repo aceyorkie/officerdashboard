@@ -1,0 +1,112 @@
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    background-color: #f9f9f9;
+}
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px;
+    font-family: "Roboto", serif;
+}
+
+.nav-left .logo {
+    height: 40px;
+}
+
+.nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+}
+
+.nav-center a,
+.nav-right a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    margin: 0 15px;
+}
+
+.nav-right a:hover {
+    color: #7b0000;
+}
+
+.nav-center a:hover {
+    color: #7b0000;
+}
+
+.body-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    height: auto;
+    position: relative;
+}
+
+.header{
+    text-align: center;
+}
+.header h1{
+    margin-top: 70px;
+    font-size: 40px;
+    font-family: "Poppins", sans-serif;
+    color: #7b0000;
+}
+.header h4{
+    font-size: 20px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+}
+.title{
+    margin-top: 30px;
+    text-align: left;
+    width: 167vh;
+}
+.title h3{
+    font-size: 25px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+}
+.docs-container{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-family: "Poppins", sans-serif;
+    gap: 20px;
+}
+.docs-box{
+    width: 260px;
+    height: 230px;
+    border-radius: 20px;
+}
+.docs-box h4{
+    font-size: 15px;
+    padding: 5px 0 0 20px;
+    color: rgba(0, 0, 0, 0.311);
+    margin-bottom: 0%;
+}
+.docs-box h3{
+    padding: 0 0 10px 20px;
+    color: rgb(0, 0, 0);
+    margin: 0%;
+    font-weight: 500;
+}
+.docs-box h6{
+    padding: 0 20px 0 20px;
+    color: rgb(0, 0, 0);
+    margin: 0%;
+    font-weight: 300;
+}
+.Documents{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+

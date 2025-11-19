@@ -1,0 +1,448 @@
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    background-color: #f9f9f9;
+}
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px;
+    font-family: "Roboto", serif;
+}
+
+.nav-left .logo {
+    height: 40px;
+}
+
+.nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+}
+
+.nav-center a,
+.nav-right a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    margin: 0 15px;
+}
+
+.nav-right a:hover {
+    color: #7b0000;
+}
+
+.nav-center a:hover {
+    color: #7b0000;
+}
+
+h2{
+    font-family: "Poppins", sans-serif;
+    color: #7b0000;
+    text-align: center;
+}
+.Documents{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    height: auto;
+    position: relative;
+}
+
+table.doc-upload {
+    width: 700px; /* fixed width */
+    table-layout: fixed; /* prevent auto resizing */
+    border-collapse: separate; /* Important: use 'separate' for border-radius to work */
+    border-spacing: 0;
+    font-family: "Poppins", sans-serif;
+    margin-top: 20px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+table.doc-upload th,
+table.doc-upload td {
+    border: none; /* Remove individual borders when using border-radius on the table */
+    padding: 15px;
+    text-align: left;
+    word-wrap: break-word;
+}
+
+table.doc-upload th:nth-child(1),
+table.doc-upload td:nth-child(1) {
+  width: 35%; /* Documents */
+}
+
+table.doc-upload th:nth-child(2),
+table.doc-upload td:nth-child(2) {
+  width: 45%; /* Upload */
+}
+
+table.doc-upload th:nth-child(3),
+table.doc-upload td:nth-child(3) {
+  width: 20%; /* Status */
+}
+
+table.doc-upload th {
+    background-color: maroon;
+    color: white;
+    width: 40%;
+}
+
+.colored{
+    background-color: rgb(239, 239, 239);
+}
+
+input[type="file"] {
+    width: 100%;
+}
+
+table.doc-upload tr:first-child th:first-child {
+    border-top-left-radius: 20px;
+}
+
+table.doc-upload tr:last-child td:last-child {
+    border-bottom-right-radius: 20px;
+}
+
+.custom-file-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.custom-file-wrapper input[type="file"] {
+  display: none;
+}
+
+.custom-file-label {
+  background-color: maroon;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 10px;
+  transition: background 0.3s ease;
+  white-space: nowrap;
+}
+
+.custom-file-label:hover {
+  background-color: #a00000;
+}
+
+.file-name {
+  font-size: 13px;
+  font-style: italic;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+  .doc-viewer-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    margin-top: 30px;
+    flex-wrap: nowrap; /* Ensure they stay side-by-side */
+    overflow-x: auto;   /* Allow horizontal scrolling if needed */
+    width: 100%;
+  }
+
+  .doc-table-wrapper {
+    width: 700px;
+    flex-shrink: 0;
+  }
+
+  .pdf-preview {
+    width: 700px;  /* fixed width for PDF viewer */
+    flex-shrink: 0;
+  }
+
+  .pdf-preview iframe {
+    width: 100%;
+    height: 600px;
+    border: 1px solid #ccc;
+  }
+
+h3 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.4rem;
+  margin-bottom: 15px;
+  color: maroon;
+  padding-bottom: 5px;
+}
+
+/* Container for organization details */
+.org-details-flex {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 30px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 20px;
+
+}
+
+.org-logo-upload {
+  flex: 0 0 200px;
+}
+
+.org-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.org-fields input,
+.org-fields textarea {
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-family: 'Poppins', sans-serif;
+}
+
+.logo-preview-box {
+  width: 180px;
+  height: 180px;
+  border: 2px dashed #ccc;
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f9f9f9;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.logo-preview-box:hover {
+  border-color: #888;
+}
+
+.plus-sign {
+  font-size: 40px;
+  color: #bbb;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+.logo-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#drawingCanvas {
+  position: absolute;
+  top: 54px; /* adjust if needed to align with iframe */
+  left: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+#pdfContainerWrapper {
+  position: relative;
+  width: 100%;
+  height: 500px;
+}
+
+#pdfViewerWrapper {
+  width: 100%;
+  max-width: 800px;
+  overflow-y: auto;
+  height: 90vh;
+}
+
+.pdf-page-canvas {
+  display: block;
+  margin: 0 auto 12px auto;
+  box-shadow: 0 0 3px rgba(0,0,0,0.2);
+}
+
+.select-approvers {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  margin-top: 30px;
+  max-width: 700px;
+  width: 100%;
+}
+
+.select-approvers .input-group {
+  flex: 1;
+}
+
+.select-approvers input[list] {
+  width: 100%;
+  padding: 10px 15px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background-color: #fff;
+  transition: border-color 0.3s;
+  box-sizing: border-box;
+}
+
+.select-approvers input[list]:focus {
+  outline: none;
+  border-color: maroon;
+  box-shadow: 0 0 5px rgba(123, 0, 0, 0.3);
+}
+
+.pdf-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #7b0000; /* maroon background */
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  margin-bottom: 15px;
+  margin-top: 20px;
+  font-family: 'Poppins', sans-serif;
+  max-width: 100%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.pdf-nav button {
+  background-color: #ffffff;
+  color: #7b0000;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.pdf-nav button:hover {
+  background-color: #f2f2f2;
+  color: #a00000;
+}
+
+.pdf-nav span#pdfName {
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  flex-grow: 1;
+  margin: 0 20px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button[type="submit"] {
+  background-color: maroon;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  display: block;
+}
+
+button[type="submit"]:hover {
+  background-color: #a00000;
+  transform: scale(1.02);
+}
+
+button[type="button"] {
+  background-color: maroon;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  display: block;
+}
+
+button[type="button"]:hover {
+  background-color: #a00000;
+  transform: scale(1.02);
+}
+
+.doc-category {
+  margin: 20px 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.doc-category label {
+  display: block;
+  margin: 5px 0;
+}
+
+
+footer {
+    background-color: maroon;
+    color: white;
+    margin-top: 200px;
+    padding: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+    position: relative;
+}
+
+.footer-left {
+    display: flex;
+    align-items: center; 
+}
+
+.footer-left p {
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    margin-left: 30px;
+    
+}
+
+.footer-right {
+    display: flex;
+    justify-content: flex-end;
+    gap: 30px;
+}
+
+.footer-right a {
+    text-decoration: none;
+    text-align: right;
+    font-family: "Montserrat", sans-serif;
+    color: white;
+}
+
+.footer-content .logo {
+    height: 40px;
+}
+
+
+
+

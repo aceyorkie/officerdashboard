@@ -1,0 +1,674 @@
+✅ TEST WRITE FROM logtest.php
+🔍 adviser_id=20000 | officer_id=12345 | officer_name=
+🔍 adviser_id=20000 | officer_id=12345 | officer_name=Lisa Manoban
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 12345 | Officer: Lisa Manoban
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 12345 | Officer: Lisa Manoban
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10000 | officer_name=hirono 
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10000 | Officer: hirono 
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Program Head | Req: 10000 | Officer: hirono 
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10000 | officer_name=hirono 
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10000 | Officer: hirono 
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Program Head | Req: 10000 | Officer: hirono 
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10000 | officer_name=hirono 
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10000 | Officer: hirono 
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Program Head | Req: 10000 | Officer: hirono 
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=9876 | officer_name=Jennie Kim
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 9876 | Officer: Jennie Kim
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Program Head | Req: 9876 | Officer: Jennie Kim
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=10101 | officer_name=Rose anne
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 10101 | Officer: Rose anne
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=59919 | officer_name=Neil Joyce Alvior
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 59919 | Officer: Neil Joyce Alvior
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 59919 | Officer: Neil Joyce Alvior
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=80800 | officer_name=Kers Violon
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 80800 | Officer: Kers Violon
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 80800 | Officer: Kers Violon
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=80800 | officer_name=Kers Violon
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 80800 | Officer: Kers Violon
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 80800 | Officer: Kers Violon
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=80800 | officer_name=Kers Violon
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 80800 | Officer: Kers Violon
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 80800 | Officer: Kers Violon
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=30000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=30000 | programhead_id=10000 | dean_id=9090 | vp_id=9090 | osa_id=20000 | officer_id=41102 | officer_name=Joyce Zamora
+📣 sendNotification CALLED
+DEBUG >>> ID: 30000 | Role: Adviser | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 9090 | Role: Dean | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 9090 | Role: VP | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: OSA | Req: 41102 | Officer: Joyce Zamora
+Exists already? 0
+✅ Notification inserted successfully.
+
+🔍 adviser_id=20000 | programhead_id=10000 | dean_id=9090 | vp_id=9090 | osa_id=20000 | officer_id=60949 | officer_name=Ace York Basilan
+📣 sendNotification CALLED
+DEBUG >>> ID: 60949 | Role: President | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 9090 | Role: Dean | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 9090 | Role: VP | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: OSA | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 09090 | Role: Dean | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10101 | Role: VP | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: OSA | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 09090 | Role: Dean | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10101 | Role: VP | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: OSA | Req: 60949 | Officer: Ace York Basilan
+Exists already? 1
+⏩ Skipped insert, already exists.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 09090 | Role: Dean | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10101 | Role: VP | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: OSA | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+📣 sendNotification CALLED
+📣 sendNotification CALLED
+📣 sendNotification CALLED
+📣 sendNotification CALLED
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: Adviser | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10000 | Role: Program Head | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 09090 | Role: Dean | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 10101 | Role: VP | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> ID: 20000 | Role: OSA | Req: 60949 | Officer: Ace York Basilan
+Exists already? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 11 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 11 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 11 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 11 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 11 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 12 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 12 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 12 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 12 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 12 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 14 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 14 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 14 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 14 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 14 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 15 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 15 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 15 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 15 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 15 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 16 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 16 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 16 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 16 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 16 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
