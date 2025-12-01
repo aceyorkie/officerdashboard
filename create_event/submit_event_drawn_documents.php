@@ -35,7 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // ✅ DEBUG: Log the values
     error_log("DEBUG: request_id=$request_id, event_id=$event_id, role=$role");
 
     if (isset($_FILES['final_pdf']) && $_FILES['final_pdf']['error'] === UPLOAD_ERR_OK) {
@@ -64,7 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($matched_doc_type) {
-            // ✅ Update file path
             $stmt = $conn->prepare("
                 UPDATE event_document_files 
                 SET file_path = ? 
@@ -82,12 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             error_log("DEBUG: Updated file path for $matched_doc_type");
             $stmt->close();
+
         } else {
             error_log("DEBUG: No matching doc type found for $originalName");
         }
-    } else {
-        error_log("DEBUG: No file uploaded or upload error");
-    }
+        } else {
+            error_log("DEBUG: No file uploaded or upload error");
+        }
 
     // ✅ Update signature status
     $now = date("Y-m-d H:i:s");

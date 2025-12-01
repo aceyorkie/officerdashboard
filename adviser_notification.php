@@ -13,33 +13,54 @@ if ($conn->connect_error) {
 }
 
 if (isset($_GET['event_id'])) {
-    $event_id = intval($_GET['event_id']); // ✅ FIXED: Use intval instead of real_escape_string
 
-    // ✅ FIXED: Use prepared statement to prevent SQL injection
-    $updateStmt = $conn->prepare("UPDATE notifications SET status='read' WHERE recipient_id=? AND event_id=?");
-    $updateStmt->bind_param("ii", $adviser_id, $event_id);
-    $updateStmt->execute();
-    $updateStmt->close();
+    $raw_event = $_GET['event_id']; 
+    $event_id  = ($raw_event === "N/A" || $raw_event === "" || $raw_event === "null") 
+                 ? null 
+                 : intval($raw_event);
 
-    // ✅ FIXED: Check if event_id is NOT NULL before querying
-    if ($event_id !== null && $event_id !== 0) {
-        $checkEvent = $conn->prepare("SELECT event_id FROM event_signature_flow WHERE event_id=? LIMIT 1");
-        $checkEvent->bind_param("i", $event_id);
-        $checkEvent->execute();
-        $checkEventResult = $checkEvent->get_result();
+    if ($event_id !== null && $event_id > 0) {
+        $updateStmt = $conn->prepare("
+            UPDATE notifications 
+            SET status='read' 
+            WHERE recipient_id=? AND event_id=?
+        ");
+        $updateStmt->bind_param("ii", $adviser_id, $event_id);
+        $updateStmt->execute();
+        $updateStmt->close();
 
-        if ($checkEventResult && $checkEventResult->num_rows > 0) {
-            header("Location: /officerDashboardCopy/create_event/event_request.php?event_id={$event_id}");
-            exit();
-        }
-        $checkEvent->close();
+        header("Location: /officerDashboardCopy/create_event/event_request.php?event_id={$event_id}");
+        exit();
+
+    } else {
+        $updateOrg = $conn->prepare("
+            UPDATE notifications 
+            SET status='read' 
+            WHERE recipient_id=? AND event_id IS NULL
+        ");
+        $updateOrg->bind_param("i", $adviser_id);
+        $updateOrg->execute();
+        $updateOrg->close();
+
+        $reqStmt = $conn->prepare("
+            SELECT request_id 
+            FROM notifications 
+            WHERE recipient_id=? AND event_id IS NULL 
+            ORDER BY created_at DESC LIMIT 1
+        ");
+        $reqStmt->bind_param("i", $adviser_id);
+        $reqStmt->execute();
+        $reqResult = $reqStmt->get_result();
+        $reqRow = $reqResult->fetch_assoc();
+        $reqStmt->close();
+
+        $latest_request_id = $reqRow['request_id'] ?? null;
+
+        header("Location: /officerDashboardCopy/create_org/request.php?request_id={$latest_request_id}");
+        exit();
     }
-
-    header("Location: /officerDashboardCopy/create_org/request.php?event_id={$event_id}");
-    exit();
 }
 
-// ✅ FIXED: Use prepared statement to prevent SQL injection
 $stmt = $conn->prepare("SELECT * FROM notifications WHERE recipient_id=? ORDER BY created_at DESC");
 $stmt->bind_param("i", $adviser_id);
 $stmt->execute();
@@ -47,11 +68,10 @@ $result = $stmt->get_result();
 
 if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
-        $event_id = $row['event_id']; // Can be NULL
+        $event_id = $row['event_id'];
         $status = htmlspecialchars($row['status']);
         $created_at = htmlspecialchars($row['created_at']);
 
-        // ✅ FIXED: Check if event_id exists before querying
         if ($event_id !== null) {
             $checkEvent = $conn->prepare("SELECT event_name FROM event_document_files WHERE event_id=? LIMIT 1");
             $checkEvent->bind_param("i", $event_id);

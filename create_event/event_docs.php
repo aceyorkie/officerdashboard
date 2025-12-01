@@ -12,15 +12,9 @@ if ($conn->connect_error) {
   die("Connection failed: " . $conn->connect_error);
 }
 
-$checkSig = $conn->prepare("SELECT signature FROM officer WHERE id_no = ?");
-$checkSig->bind_param("s", $student_id);
-$checkSig->execute();
-$sigResult = $checkSig->get_result()->fetch_assoc();
-$hasSignature = !empty($sigResult['signature']);
-$checkSig->close();
-
+/* Load officer info */
 $stmt = $conn->prepare("SELECT name, signature, position FROM officer WHERE id_no = ?");
-$stmt->bind_param("s", $student_id);
+$stmt->bind_param("i", $student_id);
 $stmt->execute();
 $result = $stmt->get_result()->fetch_assoc();
 $officerName = $result ? $result['name'] : '';
@@ -28,773 +22,381 @@ $signaturePath = $result ? $result['signature'] : '';
 $officerRole = $result ? $result['position'] : '';
 $stmt->close();
 
-$dean_query = "SELECT id_no, name FROM dean LIMIT 1";
-$dean_result = $conn->query($dean_query);
-$dean = $dean_result->fetch_assoc();
+/* Check if officer already has a signature */
+$checkSig = $conn->prepare("SELECT signature FROM officer WHERE id_no = ?");
+$checkSig->bind_param("s", $student_id);
+$checkSig->execute();
+$sigResult = $checkSig->get_result()->fetch_assoc();
+$hasSignature = !empty($sigResult['signature']);
+$checkSig->close();
 
-$vp_query = "SELECT id_no, name FROM vp LIMIT 1";
-$vp_result = $conn->query($vp_query);
-$vp = $vp_result->fetch_assoc();
-
-$osa_query = "SELECT id_no, name FROM osa LIMIT 1";
-$osa_result = $conn->query($osa_query);
-$osa = $osa_result->fetch_assoc();
-
-$mysqli = new mysqli('localhost', 'root', '', 'practice_db');
-if ($mysqli->connect_error) {
-  die("Connection failed: " . $mysqli->connect_error);
-}
-
-/* 3️⃣ Continue with your existing event document logic */
-$uploadedFiles = array_fill(0, 6, null);  
-$docTypes = [
-  "Cover Letter",
-  "Activity Proposal",
-  "Financial Due Diligence",
-  "Letter of withdrawal",
-  "Documentation Report",
-  "Minutes of Meeting"
-];
-
-$query = $mysqli->prepare("SELECT doc_type, file_path FROM event_document_files WHERE request_id = ?");
-$query->bind_param("i", $student_id);
-$query->execute();
-$result = $query->get_result();
-while ($row = $result->fetch_assoc()) {
-  $index = array_search($row['doc_type'], $docTypes);
-  if ($index !== false) {
-    $uploadedFiles[$index] = $row['file_path'];
-  }
-}
-$query->close();
-
-$progress = 0;
-
-$stmt = $mysqli->prepare("SELECT role, status FROM event_signature_flow WHERE request_id = ?");
-$stmt->bind_param("i", $student_id);
-$stmt->execute();
-$result = $stmt->get_result();
-
-$roleProgressMap = [
-  'Adviser' => 20,
-  'Program Head' => 40,
-  'Dean' => 60,
-  'VP' => 80,
-  'OSA' => 100,
-];
-
-$highestSigned = 0;
-
-while ($row = $result->fetch_assoc()) {
-  $role = $row['role'];
-  $status = $row['status'];
-  if ($status === 'signed' && isset($roleProgressMap[$role])) {
-    $highestSigned = max($highestSigned, $roleProgressMap[$role]);
-  }
-}
-$stmt->close();
+/* Load static signatories */
+$dean = $conn->query("SELECT id_no, name FROM dean LIMIT 1")->fetch_assoc();
+$vp   = $conn->query("SELECT id_no, name FROM vp LIMIT 1")->fetch_assoc();
+$osa  = $conn->query("SELECT id_no, name FROM osa LIMIT 1")->fetch_assoc();
 ?>
-
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="utf-8">
     <title>Event Document Submission</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/officerDashboardCopy/create_event/Documents.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/officerDashboardCopy/create_event/css/Documents.css">
+
 </head>
+
 <body>
-  <nav>
+
+<nav>
     <div class="nav-left">
-      <img src="/officerDashboardCopy/greetings/umdc-logo.png" alt="Logo" class="logo">
+        <img src="/officerDashboardCopy/greetings/umdc-logo.png" class="logo">
     </div>
     <div class="nav-center">
-      <a href="#home" onclick="home()">Home</a>
-      <a href="#members" onclick="members()">Members</a>
-      <a href="#about" onclick="about()">About</a>
+        <a>Home</a>
+        <a>Members</a>
+        <a>Events</a>
+        <a>About</a>
     </div>
     <div class="nav-right">
-      <a href="#profile" onclick="profile()">Profile</a>
+        <a>Profile</a>
     </div>
-  </nav>
+</nav>
 
-  <h2>Event Documents Submission</h2>
+<h2>Event Documents Submission</h2>
 
-  <div class="Documents">
-    <div class="download-container">
-      <a href="/officerDashboardCopy/create_event/downlodable-zip/Event_Documents.zip" download class="download-button">
-        Download ZIP
-      </a>
-    </div>
-
-    <form method="POST" action="/officerDashboardCopy/create_event/event_docs_process.php" enctype="multipart/form-data" id="docForm">
-      <input type="hidden" name="request_id" value="<?php echo $student_id; ?>">
-      
-      <div class="org-details-flex">
-        <div class="org-fields">
-          <input type="text" name="event_name" placeholder="Event/Activity" required>
-          <input type="text" name="event_loc" placeholder="Location" required>
-          <input type="time" name="event_time" placeholder="Time" required>
-          <input type="date" name="event_date" placeholder="Date" required>
-          <input type="text" name="event_course" placeholder="Course/Department">
-          <input type="text" name="event_org" placeholder="Organization (if applicable)">
-          <input type="hidden" name="doc_type" value="Event">
-        </div>
-      </div>
-
-      <div class="doc-viewer-wrapper">
-        <div class="doc-table-wrapper">
-          <table class="doc-upload">
-            <thead>
-              <tr>
-                <th>Documents</th>
-                <th>
-                  <h4 style="margin: 0%">Upload 
-                    <span style="font-size:8px; font-weight: 200;">(Only PDF files are allowed for upload.)</span>
-                  </h4>
-                </th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <?php
-            $docLabels = [
-              "Cover Letter",
-              "Activity Proposal",
-              "Financial Due Diligence",
-              "Letter of withdrawal",
-              "Documentation Report",
-              "Minutes of Meeting"
-            ];
-
-            foreach ($docLabels as $index => $label) {
-              $rowClass = $index % 2 === 0 ? 'colored' : '';
-              $existingPath = $uploadedFiles[$index] ?? null;
-              $fileName = $existingPath ? basename($existingPath) : 'No file chosen';
-              $fileUrl = $existingPath ? '/officerDashboardCopy/create_event/' . ltrim($existingPath, '/') : '';
-                          
-              echo "<tr class='$rowClass'>
-                <td>$label</td>
-                <td>
-                  <div class='custom-file-wrapper'>
-                    <label class='custom-file-label' for='file_upload$index'>📎 Choose File</label>
-                    <input type='file' name='docs[]' id='file_upload$index' accept='application/pdf'>
-                    <span class='file-name'>$fileName</span>
-                    <input type='hidden' name='existing_docs[]' value='$fileUrl'>
-                  </div>
-                </td>
-                <td>
-                  <div style='width: 100px; background: #eee; border-radius: 4px;'>
-                    <div style='width: " . $highestSigned . "%; background: yellow; height: 10px; border-radius: 4px;'></div>
-                  </div>
-                  <small>" . $highestSigned . "%</small>
-                </td>
-              </tr>";
-            }
-            ?>
-          </table>
-          <div class="doc-category">
-            <label><strong>Event Type:</strong></label><br>
-            <label><input type="radio" name="doc_purpose" value="Institutional" required> Institutional</label><br>
-            <label><input type="radio" name="doc_purpose" value="Organizational"> Organizational</label>
-          </div>
-
-        </div>
-
-        <div class="pdf-preview" id="pdfPreview">
-          <div class="pdf-nav">
-            <button onclick="prevPDF()">⬅ Prev</button>
-            <span id="pdfName" style="font-family: Poppins;">No PDF Loaded</span>
-            <button onclick="nextPDF()">Next ➡</button>
-          </div>
-          <div id="pdfViewerWrapper">
-            <canvas id="pdfCanvas" style="z-index: 1;"></canvas>
-            <canvas id="drawCanvas" style="z-index: 2;"></canvas>
-          </div>
-        </div>
-      </div>
-      <!-- signatories -->
-      <div class="select-approvers-wrapper">
-        <h4 style="font-family:Poppins;margin:10px 0;">Select Signatories</h4>
-        <div class="select-approvers">
-          <!-- president -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" id="president-signature-box" onclick="triggerFileInput('president')">
-              <?php if ($officerRole === 'President' && !empty($signaturePath)): ?>
-                <img src="<?php echo htmlspecialchars($signaturePath); ?>" alt="Signature" style="width:100px; height:auto; display:block; margin:auto;">
-              <?php else: ?>
-                <span>+</span>
-              <?php endif; ?>
-              <input type="file" id="president_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'president')">
-            </div>
-
-            <div class="input-group">
-              <input list="presidentList" 
-                    id="president_name" 
-                    name="president_name" 
-                    placeholder="Select President" 
-                    autocomplete="off"
-                    value="<?= ($officerRole === 'President') ? htmlspecialchars($officerName) : '' ?>"
-                    <?= ($officerRole === 'President') ? 'readonly' : '' ?>>
-
-              <input type="hidden" 
-                    id="president_id" 
-                    name="president_id" 
-                    value="<?= ($officerRole === 'President') ? htmlspecialchars($student_id) : '' ?>">
-
-              <datalist id="presidentList"></datalist>
-            </div>
-          </div>
-          <!-- adviser-->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('adviser')">
-              <span>+</span>
-              <input type="file" id="adviser_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'adviser')">
-            </div>
-            <div class="input-group">
-              <input list="adviserList" id="adviser_name" name="adviser_name" placeholder="Select Adviser" required autocomplete="off">
-              <input type="hidden" id="adviser_id" name="adviser_id">
-              <datalist id="adviserList"></datalist>
-            </div>
-          </div>
-          <!-- program head-->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('programhead')">
-              <span>+</span>
-              <input type="file" id="ph_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'programhead')">
-            </div>
-            <div class="input-group">
-              <input list="programheadList" id="programhead_name" name="programhead_name" placeholder="Select Program Head" autocomplete="off">
-              <input type="hidden" id="programhead_id" name="programhead_id">
-              <datalist id="programheadList"></datalist>
-            </div>
-          </div>
-          <!-- dean -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('dean')">
-              <span>+</span>
-              <input type="file" id="dean_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'dean')">
-            </div>
-
-            <div class="input-group">
-              <input  type="text" id="dean_name" name="dean_name" value="<?php echo htmlspecialchars($dean['name']); ?>" readonly>
-              <input type="hidden" id="dean_id" name="dean_id" value="<?php echo htmlspecialchars($dean['id_no']); ?>">
-              <h4>Dean</h4>
-            </div>
-          </div>
-          <!-- osa -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('osa')">
-              <span>+</span>
-              <input type="file" id="osa_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'osa')">
-            </div>
-            <div class="input-group">
-              <input  type="text" id="osa_name" name="osa_name" value="<?php echo htmlspecialchars($osa['name']); ?>" readonly>
-              <input type="hidden" id="osa_id" name="osa_id" value="<?php echo htmlspecialchars($osa['id_no']); ?>">
-              <datalist id="osaList"></datalist>
-            </div>
-          </div>
-          <!-- vp -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('vp')">
-              <span>+</span>
-              <input type="file" id="vp_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'vp')">
-            </div>
-            <div class="input-group">
-              <input  type="text" id="vp_name" name="vp_name" value="<?php echo htmlspecialchars($vp['name']); ?>" readonly>
-              <input type="hidden" id="vp_id" name="vp_id" value="<?php echo htmlspecialchars($vp['id_no']); ?>">
-              <h4>VP Director</h4>
-              <datalist id="vpList"></datalist>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <button type="submit">Submit Documents</button>
-      <button type="button" id="doneBtn">Done</button>
-
-    </form>    
+<div class="Documents">
+  <div class="download-container">
+    <a href="/officerDashboardCopy/create_event/downlodable-zip/Event_Documents.zip" download class="download-button">
+      Download ZIP
+    </a>
   </div>
-  <!-- signature modal -->
-  <div id="signatureModal" class="modal">
+
+  <form method="POST" action="/officerDashboardCopy/create_event/event_docs_process.php" enctype="multipart/form-data" id="docForm">
+    <input type="hidden" name="request_id" value="<?php echo $student_id; ?>">
+
+    <div class="org-details-flex">
+      <div class="org-fields">
+        <input type="text" name="event_name" placeholder="Event/Activity" required>
+        <input type="text" name="event_loc" placeholder="Location" required>
+        <input type="time" name="event_time" required>
+        <input type="date" name="event_date" required>
+        <input type="text" name="event_course" placeholder="Course/Department">
+        <input type="text" name="event_org" placeholder="Organization (if applicable)">
+        <input type="hidden" name="doc_type" value="Event">
+      </div>
+    </div>
+
+    <!-- FILE UPLOAD TABLE -->
+    <table class="doc-upload">
+      <thead>
+        <tr>
+          <th>Documents</th>
+          <th>Upload (PDF)</th>
+        </tr>
+      </thead>
+
+      <?php
+      $docLabels = [
+        "Cover Letter",
+        "Activity Proposal",
+        "Financial Due Diligence",
+        "Letter of Withdrawal",
+        "Documentation Report",
+        "Minutes of Meeting"
+      ];
+
+      foreach ($docLabels as $i => $label) {
+        echo "
+        <tr>
+          <td>$label</td>
+          <td>
+            <div class='custom-file-wrapper'>
+              <label class='custom-file-label' for='file$i'>📎 Choose File</label>
+              <input type='file' id='file$i' name='docs[]' accept='application/pdf' required>
+              <span class='file-name'>No file chosen</span>
+            </div>
+          </td>
+        </tr>";
+      }
+      ?>
+    </table>
+
+    <!-- EVENT TYPE -->
+    <div class="doc-category">
+        <label><strong>Event Type:</strong></label>
+
+        <div class="event-type-options">
+
+            <label class="event-type-card">
+                <input type="radio" name="doc_purpose" value="Institutional" required>
+                <span class="event-type-text">Institutional</span>
+            </label>
+
+            <label class="event-type-card">
+                <input type="radio" name="doc_purpose" value="Organizational">
+                <span class="event-type-text">Organizational</span>
+            </label>
+
+        </div>
+    </div>
+
+    <!-- SIGNATORIES -->
+    <h4>Select Signatories</h4>
+
+    <div class="signatory-grid">
+        <!-- PRESIDENT CARD -->
+        <div class="signatory-card">
+            <div class="sign-box">
+                <?php if ($officerRole === 'President' && $signaturePath): ?>
+                    <img src="<?= $signaturePath ?>" alt="Signature">
+                <?php else: ?>
+                    <span class="no-sign">No Signature</span>
+                <?php endif; ?>
+            </div>
+
+            <div class="sign-info">
+
+                <?php if ($officerRole === 'President'): ?>
+
+                    <!-- Show President Name -->
+                    <h3><?= $officerName ?></h3>
+                    <input type="hidden" name="president_id" value="<?= $student_id ?>">
+
+                <?php else: ?>
+
+                    <!-- Show Autocomplete Input -->
+                    <input list="presidentList" 
+                          id="president_name" 
+                          name="president_name" 
+                          placeholder="Select President"
+                          autocomplete="off">
+
+                    <input type="hidden" id="president_id" name="president_id">
+                    <datalist id="presidentList"></datalist>
+
+                <?php endif; ?>
+
+                <p class="role">President</p>
+            </div>
+        </div>
+
+
+        <!-- ADVISER CARD -->
+        <div class="signatory-card">
+            <div class="sign-box"><span class="no-sign">No Signature</span></div>
+            <div class="sign-info">
+                <input list="adviserList" id="adviser_name" name="adviser_name" placeholder="Select Adviser">
+                <input type="hidden" id="adviser_id" name="adviser_id">
+                <datalist id="adviserList"></datalist>
+                <p class="role">Adviser</p>
+            </div>
+        </div>
+
+        <!-- PROGRAM HEAD CARD -->
+        <div class="signatory-card">
+            <div class="sign-box"><span class="no-sign">No Signature</span></div>
+            <div class="sign-info">
+                <input list="programheadList" id="programhead_name" name="programhead_name" placeholder="Select Program Head">
+                <input type="hidden" id="programhead_id" name="programhead_id">
+                <datalist id="programheadList"></datalist>
+                <p class="role">Program Head</p>
+            </div>
+        </div>
+
+        <!-- DEAN CARD -->
+        <div class="signatory-card">
+            <div class="sign-box"><span class="no-sign">No Signature</span></div>
+            <div class="sign-info">
+                <input type="text" value="<?= $dean['name'] ?>" readonly>
+                <input type="hidden" name="dean_id" value="<?= $dean['id_no'] ?>">
+                <p class="role">Dean</p>
+            </div>
+        </div>
+
+        <!-- OSA CARD -->
+        <div class="signatory-card">
+            <div class="sign-box"><span class="no-sign">No Signature</span></div>
+            <div class="sign-info">
+                <input type="text" value="<?= $osa['name'] ?>" readonly>
+                <input type="hidden" name="osa_id" value="<?= $osa['id_no'] ?>">
+                <p class="role">OSA</p>
+            </div>
+        </div>
+
+        <!-- VP CARD -->
+        <div class="signatory-card">
+            <div class="sign-box"><span class="no-sign">No Signature</span></div>
+            <div class="sign-info">
+                <input type="text" value="<?= $vp['name'] ?>" readonly>
+                <input type="hidden" name="vp_id" value="<?= $vp['id_no'] ?>">
+                <p class="role">VP</p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <button type="submit" style="margin-top:15px;">Submit Documents</button>
+
+  </form>
+</div>
+
+<div id="signatureModal" class="modal">
     <div class="modal-content">
-      <h2>Register Your Signature</h2>
-      <p>Please draw or upload your signature to continue.</p>
+        <h2>Register Your Signature</h2>
+        <p>Please draw or upload your signature to continue.</p>
 
-      <canvas id="signaturePad" width="400" height="200"></canvas>
-      <br>
-      <button id="clearBtn">Clear</button>
-      <button id="saveSignatureBtn">Save Signature</button>
-      <hr>
-      <label>Or upload signature image:</label>
-      <input type="file" id="uploadSignature" accept="image/*">
+        <canvas id="signaturePad" width="400" height="200"></canvas>
+        <br>
+        <button id="clearBtn">Clear</button>
+        <button id="saveSignatureBtn">Save Signature</button>
+        <hr>
+        <label>Or upload signature image:</label>
+        <input type="file" id="uploadSignature" accept="image/*">
     </div>
-  </div>
-  <!-- footer -->
-  <footer>
-    <div class="footer-left">
-      <p>&copy; 2024 AJNova Platforms. All rights reserved.</p>
-    </div>
-    <div class="footer-content">
-      <img src="/officerDashboardCopy/greetings/footerlogo.png" alt="Logo" class="logo">  
-    </div>
-    <div class="footer-right">
-      <a href="#home" onclick="home()">Home</a>
-      <a href="#organizations" onclick="org()">Organizations</a>
-      <a href="#about" onclick="about()">About</a>
-      <a href="#profile" onclick="profile()">Profile</a>
-    </div>
-  </footer>
-<!-- adviser-map -->
-  <script>
-    let adviserMap = {}; 
+</div>
 
-    document.getElementById('adviser_name').addEventListener('input', function () {
-      const query = this.value;
-      if (query.length < 2) return;
-
-      fetch('/officerDashboardCopy/search_advisers.php?q=' + encodeURIComponent(query))
-      .then(response => response.json())
-      .then(data => {
-          const datalist = document.getElementById('adviserList');
-          datalist.innerHTML = '';
-          adviserMap = {};
-
-          data.forEach(adviser => {
-              const option = document.createElement('option');
-              option.value = adviser.name;
-              datalist.appendChild(option);
-              adviserMap[adviser.name] = adviser.id;
-          });
-      })
-      .catch(err => console.error("Autocomplete fetch error:", err));
-    });
-    document.getElementById('adviser_name').addEventListener('change', function () {
-        const selectedName = this.value;
-        const adviserId = adviserMap[selectedName];
-        document.getElementById('adviser_id').value = adviserMap[selectedName] || '';
-    });
-  </script>
-<!-- programhead-map -->
-  <script>
-    let programheadMap = {}; 
-
-    document.getElementById('programhead_name').addEventListener('input', function () {
-      const query = this.value;
-      if (query.length < 2) return;
-
-      fetch('/officerDashboardCopy/search_programhead.php?q=' + encodeURIComponent(query))
-      .then(response => response.json())
-      .then(data => {
-          const datalist = document.getElementById('programheadList');
-          datalist.innerHTML = '';
-          programheadMap = {};
-
-          data.forEach(programhead => {
-              const option = document.createElement('option');
-              option.value = programhead.name;
-              datalist.appendChild(option);
-              programheadMap[programhead.name] = programhead.id;
-          });
-      })
-      .catch(err => console.error("Autocomplete fetch error:", err));
-    });
-    document.getElementById('programhead_name').addEventListener('change', function () {
-        const selectedName = this.value;
-        const programheadId = programheadMap[selectedName];
-        document.getElementById('programhead_id').value = programheadMap[selectedName] || '';
-    });
-
-    document.querySelectorAll('input[name="doc_purpose"]').forEach(radio => {
-    radio.addEventListener('change', function() {
-      const programHeadGroup = document.getElementById('programhead-group');
-      
-      if (this.value === 'Institutional') {
-        // Hide program head input group
-        programHeadGroup.style.display = 'none';
-        // Optionally clear its value
-        document.getElementById('programhead_name').value = '';
-        document.getElementById('programhead_id').value = '';
-      } else {
-        // Show program head input group
-        programHeadGroup.style.display = 'block';
-      }
-    });
+<!-- UPDATE FILE NAME DISPLAY -->
+<script>
+document.querySelectorAll("input[type='file']").forEach(input => {
+  input.addEventListener("change", function() {
+    let span = this.closest(".custom-file-wrapper").querySelector(".file-name");
+    span.textContent = this.files[0] ? this.files[0].name : "No file chosen";
   });
-  </script>
-<!-- president-map -->
-  <script>
-    let presidentMap = {}; 
+});
+</script>
 
-    document.getElementById('president_name').addEventListener('input', function () {
-      const query = this.value;
-      if (query.length < 2) return;
+<!-- SIGNATURE CLICK -->
+<script>
+function triggerFileInput(role) {
+  document.getElementById(role + "_file").click();
+}
+</script>
 
-      fetch('/officerDashboardCopy/search_president.php?q=' + encodeURIComponent(query))
-        .then(response => response.json())
+<!-- AUTOCOMPLETE SCRIPTS -->
+<script>
+
+let adviserMap = {};
+
+document.getElementById("adviser_name").addEventListener("input", function(e) {
+
+    let q = this.value;
+    if (q.length < 2) return;
+
+    fetch("/officerDashboardCopy/search_advisers.php?q=" + encodeURIComponent(q))
+    .then(r => r.json())
+    .then(data => {
+        let list = document.getElementById("adviserList");
+        list.innerHTML = "";
+        adviserMap = {};
+
+        data.forEach(a => {
+            let opt = document.createElement("option");
+            opt.value = a.name;
+            list.appendChild(opt);
+            adviserMap[a.name] = a.id;
+        });
+
+        if (adviserMap[this.value]) {
+            document.getElementById("adviser_id").value = adviserMap[this.value];
+        }
+    });
+});
+
+document.getElementById("adviser_name").addEventListener("blur", function() {
+    if (adviserMap[this.value]) {
+        document.getElementById("adviser_id").value = adviserMap[this.value];
+    } else {
+        this.value = "";
+        document.getElementById("adviser_id").value = "";
+        alert("Please select an Adviser from the suggestions.");
+    }
+});
+
+let phMap = {};
+
+document.getElementById("programhead_name").addEventListener("input", function() {
+
+    let q = this.value;
+    if (q.length < 2) return;
+
+    fetch("/officerDashboardCopy/search_programhead.php?q=" + encodeURIComponent(q))
+    .then(r => r.json())
+    .then(data => {
+        let list = document.getElementById("programheadList");
+        list.innerHTML = "";
+        phMap = {};
+
+        data.forEach(p => {
+            let opt = document.createElement("option");
+            opt.value = p.name;
+            list.appendChild(opt);
+            phMap[p.name] = p.id;
+        });
+
+        if (phMap[this.value]) {
+            document.getElementById("programhead_id").value = phMap[this.value];
+        }
+    });
+});
+
+document.getElementById("programhead_name").addEventListener("blur", function() {
+    if (phMap[this.value]) {
+        document.getElementById("programhead_id").value = phMap[this.value];
+    } else {
+        this.value = "";
+        document.getElementById("programhead_id").value = "";
+        alert("Please select a Program Head from the suggestions.");
+    }
+});
+
+
+let presidentInput = document.getElementById("president_name");
+let presidentMap = {};
+
+if (presidentInput && !presidentInput.readOnly) {
+
+    presidentInput.addEventListener("input", function() {
+        let q = this.value;
+        if (q.length < 2) return;
+        fetch("/officerDashboardCopy/search_president.php?q=" + encodeURIComponent(q))
+        .then(r => r.json())
         .then(data => {
-            const datalist = document.getElementById('presidentList');
-            datalist.innerHTML = '';
+            let list = document.getElementById("presidentList");
+            list.innerHTML = "";
             presidentMap = {};
-
-            data.forEach(president => {
-                const option = document.createElement('option');
-                option.value = president.name;
-                datalist.appendChild(option);
-                presidentMap[president.name] = president.id;
+            data.forEach(p => {
+                let opt = document.createElement("option");
+                opt.value = p.name;
+                list.appendChild(opt);
+                presidentMap[p.name] = p.id;
             });
-        })
-        .catch(err => console.error("Autocomplete fetch error:", err));
-    });
-
-    document.getElementById('president_name').addEventListener('change', function () {
-        const selectedName = this.value;
-        const presidentId = presidentMap[selectedName];
-        document.getElementById('president_id').value = presidentId || '';
-    });
-
-    document.querySelectorAll('input[name="doc_purpose"]').forEach(radio => {
-      radio.addEventListener('change', function() {
-        const presidentGroup = document.getElementById('president-group');
-        
-        if (this.value === 'Institutional') {
-          presidentGroup.style.display = 'none';
-          document.getElementById('president_name').value = '';
-          document.getElementById('president_id').value = '';
-        } else {
-          presidentGroup.style.display = 'block';
-        }
-      });
-    });
-  </script>
-<!-- pdf viewer -->
-  <script>
-    const pdfWrapper = document.getElementById('pdfViewerWrapper');
-    const pdfNameEl = document.getElementById('pdfName');
-
-    let selectedPDFs = [];
-    let currentIndex = 0;
-    let pdfDoc = null;
-    let pages = [];
-    let dpr = window.devicePixelRatio || 1;
-    let drawingsMap = {}; 
-
-    function loadPDF(url, index) {
-      pdfjsLib.getDocument(url).promise.then(doc => {
-        pdfDoc = doc;
-        pages = [];
-        pdfWrapper.innerHTML = ''; 
-        drawingsMap[url] = drawingsMap[url] || [];
-
-        const containerWidth = pdfWrapper.clientWidth;
-        const qualityScale = 2.0; 
-
-        for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
-          doc.getPage(pageNum).then(page => {
-            const unscaledViewport = page.getViewport({ scale: 1 });
-            const scale = (containerWidth / unscaledViewport.width) * qualityScale;
-            const viewport = page.getViewport({ scale });
-
-            const pdfCanvas = document.createElement('canvas');
-            const pdfCtx = pdfCanvas.getContext('2d');
-
-            pdfCanvas.width = viewport.width;
-            pdfCanvas.height = viewport.height;
-            pdfCanvas.style.width = `${viewport.width / qualityScale}px`;
-            pdfCanvas.style.height = `${viewport.height / qualityScale}px`;
-
-            const drawCanvas = document.createElement('canvas');
-            drawCanvas.width = viewport.width;
-            drawCanvas.height = viewport.height;
-            drawCanvas.style.width = pdfCanvas.style.width;
-            drawCanvas.style.height = pdfCanvas.style.height;
-            drawCanvas.style.position = 'absolute';
-            drawCanvas.style.top = pdfCanvas.offsetTop + 'px';
-            drawCanvas.style.left = pdfCanvas.offsetLeft + 'px';
-            drawCanvas.classList.add('draw-canvas');
-
-            drawCanvas.setAttribute('data-page', pageNum - 1);
-            drawCanvas.style.zIndex = '10';
-
-            const canvasContainer = document.createElement('div');
-            canvasContainer.style.position = 'relative';
-            canvasContainer.style.marginBottom = '10px';
-            canvasContainer.appendChild(pdfCanvas);
-            canvasContainer.appendChild(drawCanvas);
-
-            pdfWrapper.appendChild(canvasContainer);
-
-            page.render({ canvasContext: pdfCtx, viewport: viewport });
-
-            const drawingData = drawingsMap[url][pageNum - 1];
-            if (drawingData) {
-              const img = new Image();
-              img.onload = () => {
-                const ctx = drawCanvas.getContext('2d');
-                ctx.drawImage(img, 0, 0);
-              };
-              img.src = drawingData;
-            }
-            setupDrawing(drawCanvas, url, pageNum - 1);
-          });
-        }
-      });
-    }
-
-    function setupDrawing(canvas, fileUrl, pageIndex) {
-      const ctx = canvas.getContext('2d');
-      let isDrawing = false;
-      let lastX = 0, lastY = 0;
-
-      canvas.onmousedown = function (e) {
-        isDrawing = true;
-        const rect = canvas.getBoundingClientRect();
-        lastX = (e.clientX - rect.left);
-        lastY = (e.clientY - rect.top);
-      };
-
-      canvas.onmousemove = function (e) {
-        if (!isDrawing) return;
-        const rect = canvas.getBoundingClientRect();
-        const x = (e.clientX - rect.left);
-        const y = (e.clientY - rect.top);
-        ctx.beginPath();
-        ctx.moveTo(lastX, lastY);
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = "black";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        lastX = x;
-        lastY = y;
-      };
-
-      canvas.onmouseup = function () {
-        isDrawing = false;
-        saveDrawing(canvas, fileUrl, pageIndex);
-      };
-
-      canvas.onmouseleave = function () {
-        if (isDrawing) {
-          isDrawing = false;
-          saveDrawing(canvas, fileUrl, pageIndex);
-        }
-      };
-    }
-
-    function saveDrawing(canvas, fileUrl, pageIndex) {
-      const dataUrl = canvas.toDataURL();
-      if (!drawingsMap[fileUrl]) drawingsMap[fileUrl] = [];
-      drawingsMap[fileUrl][pageIndex] = dataUrl;
-    }
-
-    document.querySelectorAll('.custom-file-wrapper input[type="file"]').forEach((input, idx) => {
-      input.addEventListener('change', () => {
-        const file = input.files[0];
-
-        // ✅ Update the file name display
-        const fileNameSpan = input.closest('.custom-file-wrapper').querySelector('.file-name');
-        fileNameSpan.textContent = file ? file.name : 'No file chosen';
-
-        // ✅ Load PDF preview
-        if (file && file.type === 'application/pdf') {
-          const url = URL.createObjectURL(file);
-          selectedPDFs[idx] = { url: url, name: file.name };
-          currentIndex = idx;
-          updatePDFViewer();
-        }
-      });
-    });
-
-    function updatePDFViewer() {
-      const file = selectedPDFs[currentIndex];
-      if (!file) return;
-      pdfNameEl.textContent = file.name;
-      loadPDF(file.url, currentIndex);
-    }
-
-    function prevPDF() {
-      if (currentIndex > 0) {
-        currentIndex--;
-        updatePDFViewer();
-      }
-    }
-
-    function nextPDF() {
-      if (currentIndex < selectedPDFs.length - 1) {
-        currentIndex++;
-        updatePDFViewer();
-      }
-    }
-  </script>
-
-  <script>
-    async function mergeDrawingsIntoPDF(pdfBlobUrl, drawings, callback) {
-      const pdfBytes = await fetch(pdfBlobUrl).then(res => res.arrayBuffer());
-      const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes);
-      const pages = pdfDoc.getPages();
-
-      for (let i = 0; i < pages.length; i++) {
-        if (!drawings[i]) continue;
-
-        const img = await fetch(drawings[i])
-          .then(res => res.blob())
-          .then(blob => blob.arrayBuffer());
-
-        const pngImage = await pdfDoc.embedPng(img);
-        const { width, height } = pages[i].getSize();
-
-        pages[i].drawImage(pngImage, {
-          x: 0,
-          y: 0,
-          width,
-          height,
-        });
-      }
-
-      const newPdfBytes = await pdfDoc.save();
-      const newPdfBlob = new Blob([newPdfBytes], { type: 'application/pdf' });
-      callback(newPdfBlob);
-    }
-  </script>
-
-  <script>
-    document.getElementById("docForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-
-      const form = e.target;
-      const formData = new FormData(form);
-
-      // For each selected PDF file
-      for (let i = 0; i < selectedPDFs.length; i++) {
-        const pdf = selectedPDFs[i];
-        const drawings = drawingsMap[pdf.url];
-
-        if (drawings && drawings.some(Boolean)) {
-          await new Promise(resolve => {
-            mergeDrawingsIntoPDF(pdf.url, drawings, mergedBlob => {
-              const file = new File([mergedBlob], pdf.name, { type: 'application/pdf' });
-              formData.append('docs[]', file, file.name);
-              resolve();
-            });
-          });
-        } else {
-          const originalInput = document.querySelectorAll('input[type="file"]')[i];
-          if (originalInput && originalInput.files[0]) {
-            formData.append('docs[]', originalInput.files[0]);
-          }
-        }
-      }
-
-      fetch(form.action, {
-        method: "POST",
-        body: formData
-      }).then(response => response.text())
-        .then(result => {
-          alert("Submitted successfully!");
-          console.log(result);
-        })
-        .catch(err => {
-          alert("Submission failed!");
-          console.error(err);
         });
     });
-  </script>
 
-  <script>
-    document.getElementById('doneBtn').addEventListener('click', function () {
-        if (confirm("Are you sure you want to clear this submission?")) {
-            fetch('clear_officer_docs.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: 'officer_id=<?php echo $student_id; ?>'
-            })
-            .then(response => response.text())
-            .then(data => {
-                console.log(data);
-                location.reload(); 
-            })
-            .catch(err => console.error(err));
+    // Set ID on change
+    presidentInput.addEventListener("change", function() {
+        document.getElementById("president_id").value = presidentMap[this.value] || "";
+    });
+
+    // Force valid selection
+    presidentInput.addEventListener("blur", function() {
+        if (!presidentMap[this.value]) {
+            this.value = "";
+            document.getElementById("president_id").value = "";
+            alert("Please select the President from the suggestions.");
         }
     });
-  </script>
+}
 
-  <script>
-    window.addEventListener("DOMContentLoaded", () => {
-      const savedDocs = document.querySelectorAll('input[name="existing_docs[]"]');
-      selectedPDFs = Array.from({ length: 6 }, () => null);  // initialize all 6
+</script>
 
-      savedDocs.forEach((hiddenInput, idx) => {
-        let url = hiddenInput.value.trim();
-        if (url && !url.startsWith("/")) {
-          url = "/" + url;
-        }
-        if (url && url.endsWith(".pdf")) {
-          selectedPDFs[idx] = { url, name: url.split("/").pop() };
-        }
-      });
+<script>
+document.addEventListener("DOMContentLoaded", () => {
 
-      const first = selectedPDFs.findIndex(pdf => pdf && pdf.url);
-      if (first !== -1) {
-        currentIndex = first;
-        updatePDFViewer();
-      } else {
-        document.getElementById("pdfName").textContent = "No PDF Loaded";
-        document.getElementById("pdfViewerWrapper").innerHTML = "";
-      }
-    });
-  </script>
+    const hasSignature = <?php echo (!empty($signaturePath)) ? 'true' : 'false'; ?>;
 
-  <script>
-    const logoBox = document.getElementById('logoPreviewBox');
-    const logoInput = document.getElementById('org_logo');
-    const previewImg = document.getElementById('logoPreview');
-    const plus = document.querySelector('.plus-sign');
-
-    logoBox.addEventListener('click', () => {
-      logoInput.click(); // open file selector
-    });
-
-    logoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file && file.type.startsWith('image/')) {
-        previewImg.src = URL.createObjectURL(file);
-        previewImg.style.display = 'block';
-        plus.style.opacity = 0;
-      } else {
-        previewImg.style.display = 'none';
-        plus.style.opacity = 1;
-      }
-    });
-  </script>
-
-  <script>
-    function triggerFileInput(role) {
-      document.getElementById(role + '_file').click();
-    }
-
-    function previewSignature(input, role) {
-      const placeholder = input.closest('.signature-placeholder');
-      if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          placeholder.innerHTML = `<img src="${e.target.result}" alt="${role} signature">`;
-        };
-        reader.readAsDataURL(input.files[0]);
-      }
-    }
-  </script>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-    const hasSignature = <?php echo $hasSignature ? 'true' : 'false'; ?>;
     const modal = document.getElementById('signatureModal');
     const canvas = document.getElementById('signaturePad');
     const ctx = canvas.getContext('2d');
@@ -803,9 +405,10 @@ $stmt->close();
     const uploadInput = document.getElementById('uploadSignature');
     let drawing = false;
 
+    // Show modal if officer has no signature
     if (!hasSignature) modal.style.display = 'flex';
 
-    // Drawing events
+    // DRAWING EVENTS
     canvas.addEventListener('mousedown', () => drawing = true);
     canvas.addEventListener('mouseup', () => drawing = false);
     canvas.addEventListener('mouseleave', () => drawing = false);
@@ -843,7 +446,7 @@ $stmt->close();
     });
 
     function saveSignature(dataURL) {
-      fetch('save_signature.php', {
+      fetch('/officerDashboardCopy/create_event/save_signature.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ signature: dataURL })
@@ -856,8 +459,9 @@ $stmt->close();
       })
       .catch(err => alert("Error saving signature: " + err));
     }
-  });
-  </script>
+});
+</script>
+
 
 </body>
 </html>

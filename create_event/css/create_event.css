@@ -1,0 +1,222 @@
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    background-color: #f9f9f9;
+}
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px;
+    font-family: "Poppins", sans-serif;
+}
+
+.nav-left .logo {
+    height: 40px;
+}
+
+.nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+}
+
+.nav-center a,
+.nav-right a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    margin: 0 15px;
+}
+
+.nav-right a:hover {
+    color: #7b0000;
+}
+
+.nav-center a:hover {
+    color: #7b0000;
+}
+
+.approved-events {
+    font-family: Poppins, sans-serif;
+    width: 90%;
+    margin: 40px auto;
+    animation: fadeIn .6s ease;
+}
+
+/* Titles */
+.approved-events h2 {
+    margin: 35px 0 15px 0;
+    color: #6d0000;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: 0.6px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* 3 columns */
+.event-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+}
+
+/* Premium Card */
+.event-card {
+    background: rgba(255,255,255,0.85);
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.6);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    transition: .35s ease;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: slideUp .6s ease forwards;
+}
+
+/* Animated subtle glowing top */
+.event-card::before {
+    content: "";
+    height: 5px;
+    width: 100%;
+    background: linear-gradient(90deg, #6d0000, #cc0000, #ff4b4b);
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 18px 18px 0 0;
+}
+
+/* Hover effect */
+.event-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 16px 35px rgba(0,0,0,0.18);
+}
+
+/* Card Title */
+.event-card h3 {
+    margin: 10px 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #550000;
+}
+
+/* Info Rows with Icons */
+.event-row {
+    display: flex;
+    align-items: center;
+    margin: 6px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.event-row i {
+    margin-right: 8px;
+    color: #900000;
+}
+
+/* Status Badge */
+.event-status {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px 15px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.event-status.approved {
+    background: #d4edda;
+    color: #1e612f;
+}
+.event-status.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+.event-status.rejected {
+    background: #f8d7da;
+    color: #7a1c1c;
+}
+
+/* Buttons */
+.card-buttons {
+    margin-top: 20px;
+}
+
+.card-buttons button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #6d0000, #b00000);
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    transition: .25s;
+}
+
+.card-buttons button:hover {
+    transform: translateY(-3px) scale(1.05);
+    opacity: .9;
+}
+
+.create-container {
+    width: 90%;
+    margin: 20px auto 30px;
+    text-align: right;
+}
+
+.create-main {
+    background: linear-gradient(90deg, #6d0000, #b00000);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    transition: .25s ease;
+}
+
+.create-main:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+    opacity: .95;
+}
+
+.create-main h3 {
+    margin: 0;
+}
+
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* Slide up cards one by one */
+@keyframes slideUp {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .event-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 650px) {
+    .event-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+

@@ -77,12 +77,10 @@ $presidentSignedName = "";
 $presidentSignedID = "";
 $presidentSignedSignature = "";
 
-// If president signed
 if ($presResult && $presResult['status'] === 'signed') {
     $presidentSigned = true;
     $presidentID = $presResult['signatory_id'];
 
-    // Now fetch actual details from orgportal DB
     $org = new mysqli("localhost", "root", "", "orgportal");
     $getPres = $org->prepare("SELECT name, signature FROM officer WHERE id_no = ?");
     $getPres->bind_param("s", $presidentID);
@@ -103,7 +101,6 @@ $signatoryDb = new mysqli('localhost', 'root', '', 'practice_db');
 if ($signatoryDb->connect_error) {
   die("Connection failed (signatureflow): " . $signatoryDb->connect_error);
 }
-
 
 $docDetailsSql = "
     SELECT request_id, doc_type, event_type, event_name, file_path
@@ -150,9 +147,39 @@ if (!empty($organizationType)) {
       $eventStmt->close();
   }
   $orgDb->close();
-}
-?>
 
+  $phQuery = $practice->prepare("
+      SELECT signatory_id 
+      FROM event_signature_flow 
+      WHERE event_id = ? AND role = 'Program Head' LIMIT 1
+  ");
+  $phQuery->bind_param("i", $event_id);
+  $phQuery->execute();
+  $phQuery->bind_result($ph_id);
+  $phQuery->fetch();
+  $phQuery->close();
+
+  $programHeadName = "";
+  $programHeadID   = "";
+
+  if ($ph_id) {
+      $orgDb = new mysqli("localhost", "root", "", "orgportal");
+      if (!$orgDb->connect_error) {
+          $phStmt = $orgDb->prepare("SELECT name FROM programhead WHERE id_no = ?");
+          $phStmt->bind_param("i", $ph_id);
+          $phStmt->execute();
+          $phStmt->bind_result($name);
+          if ($phStmt->fetch()) {
+              $programHeadName = $name;
+              $programHeadID   = $ph_id;
+          }
+          $phStmt->close();
+      }
+      $orgDb->close();
+  }
+
+  }
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -291,8 +318,19 @@ if (!empty($organizationType)) {
               <input type="file" id="ph_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'programhead')">
             </div>
             <div class="input-group">
-              <input list="programheadList" id="programhead_name" name="programhead_name" placeholder="Select Program Head" autocomplete="off">
-              <input type="hidden" id="programhead_id" name="programhead_id">
+              <input list="programheadList" 
+                id="programhead_name" 
+                name="programhead_name" 
+                placeholder="Select Program Head" 
+                autocomplete="off"
+                value="<?= htmlspecialchars($programHeadName) ?>"
+                <?= !empty($programHeadName) ? 'readonly' : '' ?>>
+
+              <input type="hidden" 
+                id="programhead_id" 
+                name="programhead_id" 
+                value="<?= htmlspecialchars($programHeadID) ?>">
+
               <datalist id="programheadList"></datalist>
             </div>
           </div>
@@ -487,105 +525,104 @@ if (!empty($organizationType)) {
 
     let currentPDFPath = null;
 
-// In event_request.php
-    document.getElementById("submitBtn").addEventListener("click", async () => {
-      const requestId = document.getElementById("request_id").value;
-      const eventId = document.getElementById("event_id").value;
+  document.getElementById("submitBtn").addEventListener("click", async () => {
+    const requestId = document.getElementById("request_id").value;
+    const eventId = document.getElementById("event_id").value;
 
-      console.log("Submit clicked with:", { requestId, eventId }); // ✅ DEBUG
+    console.log("Submit clicked with:", { requestId, eventId }); // ✅ DEBUG
 
-      if (!annotationsStore || Object.keys(annotationsStore).length === 0) {
-        alert("No documents to submit.");
-        return;
-      }
+    if (!annotationsStore || Object.keys(annotationsStore).length === 0) {
+      alert("No documents to submit.");
+      return;
+    }
 
-      for (const [path, pageCanvases] of Object.entries(annotationsStore)) {
-        try {
-          const existingPdfBytes = await fetch(path).then(res => res.arrayBuffer());
-          const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+    for (const [path, pageCanvases] of Object.entries(annotationsStore)) {
+      try {
+        const existingPdfBytes = await fetch(path).then(res => res.arrayBuffer());
+        const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
 
-          for (const [pageNumStr, dataUrl] of Object.entries(pageCanvases)) {
-            const pngImageBytes = await fetch(dataUrl).then(res => res.arrayBuffer());
-            const pngImage = await pdfDoc.embedPng(pngImageBytes);
-            const page = pdfDoc.getPage(parseInt(pageNumStr) - 1);
+        for (const [pageNumStr, dataUrl] of Object.entries(pageCanvases)) {
+          const pngImageBytes = await fetch(dataUrl).then(res => res.arrayBuffer());
+          const pngImage = await pdfDoc.embedPng(pngImageBytes);
+          const page = pdfDoc.getPage(parseInt(pageNumStr) - 1);
 
-            const { width, height } = page.getSize();
-            page.drawImage(pngImage, {
-              x: 0,
-              y: 0,
-              width: width,
-              height: height
-            });
-          }
-
-          const finalPdfBytes = await pdfDoc.save();
-          const finalBlob = new Blob([finalPdfBytes], { type: "application/pdf" });
-
-          const formData = new FormData();
-          formData.append("request_id", requestId);
-          formData.append("event_id", eventId);
-          formData.append("role", "Adviser");
-          formData.append("original_path", path);
-          formData.append("final_pdf", finalBlob, path.split('/').pop());
-
-          console.log("Sending FormData with:", { requestId, eventId, role: "Adviser" }); // ✅ DEBUG
-
-          const response = await fetch("submit_event_drawn_documents.php", {
-            method: "POST",
-            body: formData
+          const { width, height } = page.getSize();
+          page.drawImage(pngImage, {
+            x: 0,
+            y: 0,
+            width: width,
+            height: height
           });
-          
-          const result = await response.json();
-          console.log("Submission result:", result); // ✅ DEBUG
-          
-          if (result.status !== 'success') {
-            alert("Error: " + result.message);
-            return;
-          }
-        } catch (err) {
-          console.error("Error:", err);
-          alert("Submission failed: " + err.message);
         }
-      }
 
-      alert("All documents submitted!");
-      loadDocs();
-      document.getElementById("docPreview").innerHTML = "";
-    });
+        const finalPdfBytes = await pdfDoc.save();
+        const finalBlob = new Blob([finalPdfBytes], { type: "application/pdf" });
 
+        const formData = new FormData();
+        formData.append("request_id", requestId);
+        formData.append("event_id", eventId);
+        formData.append("role", "Adviser");
+        formData.append("original_path", path);
+        formData.append("final_pdf", finalBlob, path.split('/').pop());
 
-    window.onload = loadDocs;
-    async function submitDrawnDocuments() {
-      const requestId = document.getElementById("request_id").value;
-      const formData = new FormData();
-      formData.append("request_id", requestId);
-      formData.append("role", "Adviser");
+        console.log("Sending FormData with:", { requestId, eventId, role: "Adviser" }); // ✅ DEBUG
 
-      if (!currentPDFPath || Object.keys(canvasRefs).length === 0) {
-        alert("No annotations to save.");
-        return;
-      }
-
-      const existingPdfBytes = await fetch(currentPDFPath).then(res => res.arrayBuffer());
-      const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
-
-      for (const [pageNumStr, canvas] of Object.entries(canvasRefs)) {
-        const pageNum = parseInt(pageNumStr) - 1;
-        const pngDataUrl = canvas.toDataURL("image/png");
-        const pngImageBytes = await fetch(pngDataUrl).then(res => res.arrayBuffer());
-        const pngImage = await pdfDoc.embedPng(pngImageBytes);
-
-        const page = pdfDoc.getPage(pageNum);
-        const { width, height } = page.getSize();
-        const pngDims = pngImage.scale(1);
-
-        page.drawImage(pngImage, {
-          x: 0,
-          y: 0,
-          width: pngDims.width,
-          height: pngDims.height,
+        const response = await fetch("submit_event_drawn_documents.php", {
+          method: "POST",
+          body: formData
         });
+        
+        const result = await response.json();
+        console.log("Submission result:", result); // ✅ DEBUG
+        
+        if (result.status !== 'success') {
+          alert("Error: " + result.message);
+          return;
+        }
+      } catch (err) {
+        console.error("Error:", err);
+        alert("Submission failed: " + err.message);
       }
+    }
+
+    alert("All documents submitted!");
+    loadDocs();
+    document.getElementById("docPreview").innerHTML = "";
+  });
+
+
+  window.onload = loadDocs;
+  async function submitDrawnDocuments() {
+    const requestId = document.getElementById("request_id").value;
+    const formData = new FormData();
+    formData.append("request_id", requestId);
+    formData.append("role", "Adviser");
+
+    if (!currentPDFPath || Object.keys(canvasRefs).length === 0) {
+      alert("No annotations to save.");
+      return;
+    }
+
+    const existingPdfBytes = await fetch(currentPDFPath).then(res => res.arrayBuffer());
+    const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+
+    for (const [pageNumStr, canvas] of Object.entries(canvasRefs)) {
+      const pageNum = parseInt(pageNumStr) - 1;
+      const pngDataUrl = canvas.toDataURL("image/png");
+      const pngImageBytes = await fetch(pngDataUrl).then(res => res.arrayBuffer());
+      const pngImage = await pdfDoc.embedPng(pngImageBytes);
+
+      const page = pdfDoc.getPage(pageNum);
+      const { width, height } = page.getSize();
+      const pngDims = pngImage.scale(1);
+
+      page.drawImage(pngImage, {
+        x: 0,
+        y: 0,
+        width: pngDims.width,
+        height: pngDims.height,
+      });
+    }
 
       const finalPdfBytes = await pdfDoc.save();
 
@@ -630,7 +667,7 @@ if (!empty($organizationType)) {
     });
   </script>
 
-    <script>
+  <script>
     document.addEventListener("DOMContentLoaded", () => {
     const hasSignature = <?php echo (!empty($adviser['signature'])) ? 'true' : 'false'; ?>; 
     const modal = document.getElementById('signatureModal');

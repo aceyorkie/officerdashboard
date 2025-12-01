@@ -1,0 +1,356 @@
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px;
+    font-family: 'Poppins', sans-serif;
+}
+
+.nav-left .logo {
+    height: 40px;
+}
+
+.nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+}
+
+.nav-center a,
+.nav-right a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    margin: 0 15px;
+}
+
+.nav-right a:hover {
+    color: #7b0000;
+}
+
+.nav-center a:hover {
+    color: #7b0000;
+}
+
+/* ==== GLOBAL ===== */
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: #f9f9f9;
+}
+
+/* ===== PAGE TITLE ===== */
+h2 {
+  text-align: center;
+  margin-top: 25px;
+  font-size: 32px;
+  background: linear-gradient(135deg, #6d0000, #b00000);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+
+/* ===== MAIN FORM CARD ===== */
+.Documents {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 10px 32px rgba(0,0,0,0.12);
+  border: 1px solid #e3e8ef;
+  animation: fadeIn .4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+
+/* ===== DOWNLOAD BUTTON ===== */
+.download-container {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.download-button {
+  background: linear-gradient(135deg, #6d0000, #b00000);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.download-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+/* ===== INPUT GROUP ===== */
+/* --- Fix uneven spacing for 3-column layout --- */
+.org-fields {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 16px !important;
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Remove old margins that break alignment */
+.org-fields input {
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+
+    padding: 14px;
+    border: 1px solid #d7d7d7;
+    border-radius: 10px;
+
+    background: #f7faff;
+    font-size: 15px;
+
+    transition: 0.2s ease;
+}
+
+/* Fix input icons alignment (time/date icons) */
+.org-fields input[type="date"],
+.org-fields input[type="time"] {
+    padding-right: 40px;
+}
+
+/* Focus effect */
+.org-fields input:focus {
+    border-color: #6d0000, #b00000;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(63, 140, 255, 0.15);
+}
+
+/* Optional: tighten the vertical gap so rows align better */
+.org-details-flex {
+    margin-bottom: 10px !important;
+}
+
+
+
+/* ===== UPLOAD TABLE ===== */
+table.doc-upload {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+table.doc-upload th {
+  background: #e8e8e8;
+  color: gray;
+  padding: 14px;
+  font-weight: 600;
+}
+
+table.doc-upload td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+/* ===== CUSTOM FILE INPUT ===== */
+.custom-file-label {
+  background: #f1f1f1;
+  padding: 8px 12px;
+  color: black;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.custom-file-label:hover {
+  background: #b00000;
+}
+
+.custom-file-wrapper input[type="file"] {
+  display: none;
+}
+
+.file-name {
+  font-size: 14px;
+  color: #555;
+}
+
+/* ===== EVENT TYPE RADIO ===== */
+/* Event Type Wrapper */
+.doc-category {
+    margin-top: 25px;
+}
+
+.doc-category label strong {
+    font-size: 16px;
+    font-weight: 600;
+    font-family: Poppins, sans-serif;
+}
+
+/* Container for the two options */
+.event-type-options {
+    display: flex;
+    gap: 20px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+/* Each option box */
+.event-type-card {
+    flex: 1;
+    min-width: 260px;
+    padding: 18px 20px;
+    border: 2px solid #e5e5e5;
+    border-radius: 12px;
+    background: #fafafa;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all .2s ease-in-out;
+}
+
+.event-type-card:hover {
+    border-color: #b00000;
+    background: #fbf3f3;
+    transform: translateY(-2px);
+}
+
+/* Hide the raw radio input */
+.event-type-card input[type="radio"] {
+    transform: scale(1.3);
+    accent-color: #6d0000;
+}
+
+/* Label text styling */
+.event-type-text {
+    font-size: 15px;
+    font-weight: 500;
+    font-family: Poppins, sans-serif;
+    color: #333;
+}
+
+
+/* ===== SIGNATORIES SECTION ===== */
+/* SIGNATORY CARDS GRID */
+.signatory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+}
+
+/* CARD */
+.signatory-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #eee;
+    transition: 0.25s ease-in-out;
+}
+
+.signatory-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+}
+
+/* SIGNATURE BOX */
+.sign-box {
+    height: 110px;
+    border: 2px dashed #d2d2d2;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fdfdfd;
+}
+
+.sign-box img {
+    max-height: 100px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.no-sign {
+    color: #888;
+    font-size: 14px;
+}
+
+/* LOWER INFO */
+.sign-info {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.sign-info input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    font-size: 14px;
+
+    /* FIX OVERLAP */
+    margin-top: 12px;
+    box-sizing: border-box;
+    background: #fff;
+}
+
+
+.role {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #8B0000; /* deep maroon */
+    font-size: 15px;
+}
+
+
+/* ===== SUBMIT BUTTON ===== */
+button[type="submit"] {
+  margin-top: 25px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  background: linear-gradient(135deg, #6d0000, #b00000);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: 0.2s;
+}
+
+button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  width: 450px;
+}
+canvas {
+  border: 2px solid #333;
+  border-radius: 8px;
+  cursor: crosshair;
+}

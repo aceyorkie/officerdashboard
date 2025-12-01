@@ -6,17 +6,99 @@ if (!isset($_SESSION['id_no'])) {
   exit();
 }
 
-// Adviser login DB
+$adviser_id = $_SESSION['id_no'];
+
 $adviserDb = new mysqli('localhost', 'root', '', 'orgportal');
 if ($adviserDb->connect_error) {
   die("Connection failed (adviser): " . $adviserDb->connect_error);
 }
 
-$id_no = $adviserDb->real_escape_string($_SESSION['id_no']);
-$adviserSql = "SELECT id_no, name, department FROM adviser WHERE id_no = '$id_no'";
-$adviserResult = $adviserDb->query($adviserSql);
+$checkSig = $adviserDb->prepare("SELECT signature FROM adviser WHERE id_no = ?");
+$checkSig->bind_param("i", $adviser_id);
+$checkSig->execute();
+$sigResult = $checkSig->get_result()->fetch_assoc();
+$adviserSignature = !empty($sigResult['signature']) ? $sigResult['signature'] : null;
+$checkSig->close();
+
+$id_no = $adviser_id; 
+$adviserSql = "SELECT id_no, name, department, signature FROM adviser WHERE id_no = ?";
+$adviserStmt = $adviserDb->prepare($adviserSql);
+$adviserStmt->bind_param("i", $id_no);
+$adviserStmt->execute();
+$adviserResult = $adviserStmt->get_result();
 $adviser = $adviserResult->fetch_assoc();
-$adviserDb->close();
+$adviserStmt->close();
+
+$dean_query = "SELECT id_no, name FROM dean LIMIT 1";
+$dean_result = $adviserDb->query($dean_query);
+$dean = $dean_result->fetch_assoc();
+
+$vp_query = "SELECT id_no, name FROM vp LIMIT 1";
+$vp_result = $adviserDb->query($vp_query);
+$vp = $vp_result->fetch_assoc();
+
+$osa_query = "SELECT id_no, name FROM osa LIMIT 1";
+$osa_result = $adviserDb->query($osa_query);
+$osa = $osa_result->fetch_assoc();
+
+$practice = new mysqli("localhost", "root", "", "practice_db");
+if ($practice->connect_error) {
+    die("Practice DB connection failed: " . $practice->connect_error);
+}
+
+$request_id = $_GET['request_id'] ?? null;
+
+if (!$request_id) {
+    die("Invalid access: missing request_id");
+}
+
+$getLatest = $practice->prepare("
+    SELECT request_id 
+    FROM document_files 
+    WHERE request_id = ?
+    LIMIT 1
+");
+$getLatest->bind_param("i", $request_id);
+$getLatest->execute();
+$getLatest->bind_result($found);
+$getLatest->fetch();
+$getLatest->close();
+
+if (!$found) {
+    die("No accreditation files found for request_id " . htmlspecialchars($request_id));
+}
+
+$presQuery = $practice->prepare("SELECT signatory_id, status FROM signature_flow WHERE request_id = ? AND role = 'President' LIMIT 1");
+$presQuery->bind_param("i", $request_id);
+$presQuery->execute();
+$presResult = $presQuery->get_result()->fetch_assoc();
+$presQuery->close();
+
+$presidentSigned = false;
+$presidentSignedName = "";
+$presidentSignedID = "";
+$presidentSignedSignature = "";
+
+if ($presResult && $presResult['status'] === 'signed') {
+    $presidentSigned = true;
+    $presidentID = $presResult['signatory_id'];
+
+    // Load details from orgportal
+    $org = new mysqli("localhost", "root", "", "orgportal");
+    $getPres = $org->prepare("SELECT name, signature FROM officer WHERE id_no = ?");
+    $getPres->bind_param("s", $presidentID);
+    $getPres->execute();
+    $fetchPres = $getPres->get_result()->fetch_assoc();
+
+    if ($fetchPres) {
+        $presidentSignedName = $fetchPres['name'];
+        $presidentSignedID = $presidentID;
+        $presidentSignedSignature = $fetchPres['signature'];
+    }
+
+    $getPres->close();
+    $org->close();
+}
 
 $signatoryDb = new mysqli('localhost', 'root', '', 'practice_db');
 if ($signatoryDb->connect_error) {
@@ -34,7 +116,6 @@ if ($orgDb->connect_error) {
   die("Connection failed (orgportal): " . $orgDb->connect_error);
 }
 
-// Step 1: Get org_code based on the latest request_id
 $orgCodeSql = "SELECT org_code FROM document_files WHERE request_id = '$latestRequestId' LIMIT 1";
 $orgCodeResult = $signatoryDb->query($orgCodeSql);
 $orgCode = null;
@@ -57,10 +138,8 @@ if ($docDetailsResult && $docDetailsResult->num_rows > 0) {
   $organizationType = $docDetails['organization_type'];
 }
 
-// Step 2: Fetch org details if org_code found
 $orgData = null;
 if ($orgCode) {
-    // Try to fetch from dtp_organization (Academic)
     $orgDetailsSql = "SELECT org_name, org_code, org_description, org_course, org_logo FROM dtp_organization WHERE org_code = ?";
     $stmt = $orgDb->prepare($orgDetailsSql);
     $stmt->bind_param("s", $orgCode);
@@ -70,7 +149,6 @@ if ($orgCode) {
     if ($result && $result->num_rows > 0) {
         $orgData = $result->fetch_assoc();
     } else {
-        // If not found, try nonacad_organization (Non-Academic)
         $orgDetailsSql = "SELECT org_name, org_code, org_description, org_logo FROM nonacad_organization WHERE org_code = ?";
         $stmt = $orgDb->prepare($orgDetailsSql);
         $stmt->bind_param("s", $orgCode);
@@ -84,6 +162,58 @@ if ($orgCode) {
 
     $stmt->close();
 }
+
+$orgDb = new mysqli('localhost', 'root', '', 'orgportal');
+if ($orgDb->connect_error) {
+    die("Connection failed (orgportal): " . $orgDb->connect_error);
+}
+
+$orgQuery = $practice->prepare("
+    SELECT DISTINCT org_code, request_type, organization_type
+    FROM document_files 
+    WHERE request_id = ?
+    LIMIT 1
+");
+$orgQuery->bind_param("i", $request_id);
+$orgQuery->execute();
+$orgInfo = $orgQuery->get_result()->fetch_assoc();
+$orgQuery->close();
+
+$org_code = $orgInfo['org_code'] ?? null;
+$requestType = $orgInfo['request_type'] ?? null;       
+$organizationType = $orgInfo['organization_type'] ?? null;  
+
+$programHeadName = "";
+$programHeadID   = "";
+
+if ($organizationType === "Academic") {
+
+    $phQuery = $practice->prepare("
+        SELECT signatory_id 
+        FROM signature_flow 
+        WHERE request_id = ? AND role = 'Program Head'
+        LIMIT 1
+    ");
+    $phQuery->bind_param("i", $request_id);
+    $phQuery->execute();
+    $phQuery->bind_result($ph_id);
+    $phQuery->fetch();
+    $phQuery->close();
+
+    if (!empty($ph_id)) {
+        $phStmt = $orgDb->prepare("SELECT name FROM programhead WHERE id_no = ?");
+        $phStmt->bind_param("i", $ph_id);
+        $phStmt->execute();
+        $phStmt->bind_result($name);
+
+        if ($phStmt->fetch()) {
+            $programHeadName = $name;
+            $programHeadID   = $ph_id;
+        }
+        $phStmt->close();
+    }
+}
+$orgDb->close();
 
 ?>
 
@@ -171,7 +301,140 @@ if ($orgCode) {
 
       <button type="button" id="submitBtn">Submit Documents</button>
       <button type="button" id="rejectBtn" style="background:#e74c3c;color:#fff;">Reject Documents</button>
+
+      <div class="select-approvers-wrapper">
+        <h4 style="font-family:Poppins;margin:10px 0;">Select Signatories</h4>
+        <div class="select-approvers">
+          <!-- president -->
+          <div class="signatory-box">
+              <div class="signature-placeholder" id="president-signature-box"
+                  onclick="<?= $presidentSigned ? '' : "triggerFileInput('president')" ?>">
+
+                  <?php if ($presidentSigned && !empty($presidentSignedSignature)): ?>
+                      <!-- SHOW SIGNED PRESIDENT SIGNATURE -->
+                      <img src="<?= htmlspecialchars($presidentSignedSignature) ?>" style="width:100px; height:auto; display:block; margin:auto;">
+                  
+                  <?php elseif ($officerRole === 'President' && !empty($signaturePath)): ?>
+                      <img src="<?= htmlspecialchars($signaturePath) ?>" style="width:100px; height:auto; display:block; margin:auto;">
+    
+                  <?php else: ?>
+                      <span>+</span>
+                  <?php endif; ?>
+                  <input type="file" id="president_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'president')" <?= $presidentSigned ? 'disabled' : '' ?>>
+              </div>
+
+              <div class="input-group">
+                  <input list="presidentList" id="president_name" name="president_name" placeholder="Select President"autocomplete="off" value="<?= $presidentSigned ? htmlspecialchars($presidentSignedName) : ($officerRole === 'President' ? htmlspecialchars($officerName) : '') ?>" <?= ($presidentSigned || $officerRole === 'President') ? 'readonly' : '' ?>>
+                  <input type="hidden" id="president_id"name="president_id" value="<? $presidentSigned ? htmlspecialchars($presidentSignedID) : ($officerRole === 'President' ? htmlspecialchars($student_id) : '') ?>">
+                  <datalist id="presidentList"></datalist>
+              </div>
+          </div>
+          <!-- adviser-->
+          <div class="signatory-box">
+            <div class="signature-placeholder" id="adviser-signature-box" onclick="triggerFileInput('adviser')">
+              <?php if (!empty($adviser['signature'])): ?>
+                <img src="<?php echo htmlspecialchars($adviser['signature']); ?>" alt="Signature" style="width:100px; height:auto; display:block; margin:auto;">
+              <?php else: ?>
+                <span>+</span>
+              <?php endif; ?>
+              <input type="file" id="adviser_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'adviser')">
+            </div>
+            <div class="input-group">
+              <input type="text" 
+                    id="adviser_name" 
+                    name="adviser_name" 
+                    placeholder="Select Adviser" 
+                    autocomplete="off"
+                    value="<?php echo htmlspecialchars($adviser['name']); ?>"
+                    readonly>
+              <input type="hidden" 
+                    id="adviser_id" 
+                    name="adviser_id" 
+                    value="<?php echo htmlspecialchars($adviser['id_no']); ?>">
+              <h4>Adviser</h4>
+              <datalist id="adviserList"></datalist>
+            </div>
+          </div>
+          <!-- program head-->
+          <div class="signatory-box">
+            <div class="signature-placeholder" onclick="triggerFileInput('programhead')">
+              <span>+</span>
+              <input type="file" id="ph_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'programhead')">
+            </div>
+            <div class="input-group">
+              <input list="programheadList" 
+                id="programhead_name" 
+                name="programhead_name" 
+                placeholder="Select Program Head" 
+                autocomplete="off"
+                value="<?= htmlspecialchars($programHeadName) ?>"
+                <?= !empty($programHeadName) ? 'readonly' : '' ?>>
+
+              <input type="hidden" 
+                id="programhead_id" 
+                name="programhead_id" 
+                value="<?= htmlspecialchars($programHeadID) ?>">
+
+              <datalist id="programheadList"></datalist>
+            </div>
+          </div>
+          <!-- dean -->
+          <div class="signatory-box">
+            <div class="signature-placeholder" onclick="triggerFileInput('dean')">
+              <span>+</span>
+              <input type="file" id="dean_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'dean')">
+            </div>
+
+            <div class="input-group">
+              <input  type="text" id="dean_name" name="dean_name" value="<?php echo htmlspecialchars($dean['name']); ?>" readonly>
+              <input type="hidden" id="dean_id" name="dean_id" value="<?php echo htmlspecialchars($dean['id_no']); ?>">
+              <h4>Dean</h4>
+            </div>
+          </div>
+          <!-- vp -->
+          <div class="signatory-box">
+            <div class="signature-placeholder" onclick="triggerFileInput('vp')">
+              <span>+</span>
+              <input type="file" id="vp_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'vp')">
+            </div>
+            <div class="input-group">
+              <input  type="text" id="vp_name" name="vp_name" value="<?php echo htmlspecialchars($vp['name']); ?>" readonly>
+              <input type="hidden" id="vp_id" name="vp_id" value="<?php echo htmlspecialchars($vp['id_no']); ?>">
+              <h4>VP Director</h4>
+              <datalist id="vpList"></datalist>
+            </div>
+          </div>
+          <!-- osa -->
+          <div class="signatory-box">
+            <div class="signature-placeholder" onclick="triggerFileInput('osa')">
+              <span>+</span>
+              <input type="file" id="osa_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'osa')">
+            </div>
+            <div class="input-group">
+              <input  type="text" id="osa_name" name="osa_name" value="<?php echo htmlspecialchars($osa['name']); ?>" readonly>
+              <input type="hidden" id="osa_id" name="osa_id" value="<?php echo htmlspecialchars($osa['id_no']); ?>">
+              <datalist id="osaList"></datalist>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </form>
+  </div>
+
+  <div id="signatureModal" class="modal">
+    <div class="modal-content">
+      <h2>Register Your Signature</h2>
+      <p>Please draw or upload your signature to continue.</p>
+
+      <canvas id="signaturePad" width="400" height="200"></canvas>
+      <br>
+      <button id="clearBtn">Clear</button>
+      <button id="saveSignatureBtn">Save Signature</button>
+      <hr>
+      <label>Or upload signature image:</label>
+      <input type="file" id="uploadSignature" accept="image/*">
+    </div>
   </div>
 
   <script>
@@ -410,6 +673,73 @@ if ($orgCode) {
           alert("Failed to reject documents.");
           console.error(err);
         });
+    });
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const hasSignature = <?php echo (!empty($adviser['signature'])) ? 'true' : 'false'; ?>; 
+      const modal = document.getElementById('signatureModal');
+      const canvas = document.getElementById('signaturePad');
+      const ctx = canvas.getContext('2d');
+      const clearBtn = document.getElementById('clearBtn');
+      const saveBtn = document.getElementById('saveSignatureBtn');
+      const uploadInput = document.getElementById('uploadSignature');
+      let drawing = false;
+
+      if (!hasSignature) modal.style.display = 'flex';
+
+      // Drawing events
+      canvas.addEventListener('mousedown', () => drawing = true);
+      canvas.addEventListener('mouseup', () => drawing = false);
+      canvas.addEventListener('mouseleave', () => drawing = false);
+      canvas.addEventListener('mousemove', draw);
+
+      function draw(e) {
+        if (!drawing) return;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'black';
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+      }
+
+      clearBtn.addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      });
+
+      saveBtn.addEventListener('click', () => {
+        const signatureData = canvas.toDataURL("image/png");
+        saveSignature(signatureData);
+      });
+
+      uploadInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            saveSignature(e.target.result);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      function saveSignature(dataURL) {
+        fetch('/officerDashboardCopy/create_event/save_signature.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ signature: dataURL })
+        })
+        .then(res => res.text())
+        .then(response => {
+          alert(response);
+          modal.style.display = 'none';
+          location.reload();
+        })
+        .catch(err => alert("Error saving signature: " + err));
+      }
     });
   </script>
 </body>

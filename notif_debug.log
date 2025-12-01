@@ -672,3 +672,289 @@ DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 16 | Officer
 Already exists? 0
 ✅ Notification inserted successfully.
 
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 17 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 17 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 17 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 17 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 18 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 18 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 18 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 19 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 19 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 19 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 20 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 20 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 20 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 21 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 21 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 21 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 22 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 60949 | Event: 22 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 60949 | Event: 22 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 22 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 60949 | Event: 22 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 30000 | Role: Adviser | Request: 41102 | Event: 23 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Program Head | Request: 41102 | Event: 23 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 30000 | Role: Adviser | Request: 41102 | Event: 24 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Program Head | Request: 41102 | Event: 24 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 41102 | Event: 24 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 41102 | Event: 24 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 41102 | Event: 24 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 60949 | Role: President | Request: 41102 | Event: 25 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 41102 | Event: 25 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10000 | Role: Program Head | Request: 41102 | Event: 25 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 09090 | Role: Dean | Request: 41102 | Event: 25 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 41102 | Event: 25 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: OSA | Request: 41102 | Event: 25 | Officer: Joyce Zamora
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 60949 | Role: President | Request: 60949 | Event: 26 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 26 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 9090 | Role: Dean | Request: 60949 | Event: 26 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 26 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+DEBUG >>> Recipient ID: 20001 | Role: OSA | Request: 60949 | Event: 26 | Officer: Ace York Basilan
+Already exists? 0
+✅ Notification inserted successfully.
+
+📣 sendNotification CALLED
+RecipientID: 30000 | Role: Adviser | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 10000 | Role: Program Head | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendRoleNotification CALLED
+Role: Dean | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendRoleNotification CALLED
+Role: VP | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendRoleNotification CALLED
+Role: OSA | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendNotification CALLED
+RecipientID: 30000 | Role: Adviser | ReqID: 12345 | EventID:  | Officer: Kers Violon
+⏩ Skipped — already exists
+
+📣 sendNotification CALLED
+RecipientID: 20000 | Role: Program Head | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendRoleNotification CALLED
+Role: Dean | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendRoleNotification CALLED
+Role: VP | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendRoleNotification CALLED
+Role: OSA | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendNotification CALLED
+RecipientID: 30000 | Role: Adviser | ReqID: 12345 | EventID:  | Officer: Kers Violon
+⏩ Skipped — already exists
+
+📣 sendNotification CALLED
+RecipientID: 20000 | Role: Program Head | ReqID: 12345 | EventID:  | Officer: Kers Violon
+⏩ Skipped — already exists
+
+📣 sendRoleNotification CALLED
+Role: Dean | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendRoleNotification CALLED
+Role: VP | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendRoleNotification CALLED
+Role: OSA | Request: 12345 | EventID:  | Officer: Kers Violon
+
+📣 sendNotification CALLED
+RecipientID: 30000 | Role: Adviser | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 20000 | Role: Program Head | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 9090 | Role: Dean | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 10101 | Role: VP | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 20001 | Role: OSA | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 30000 | Role: Adviser | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 20000 | Role: Program Head | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 9090 | Role: Dean | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 10101 | Role: VP | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+
+📣 sendNotification CALLED
+RecipientID: 20001 | Role: OSA | ReqID: 12345 | EventID:  | Officer: Kers Violon
+✅ Notification inserted
+

@@ -23,9 +23,8 @@ if ($officer_id) {
 }
 
 $institutional = [];
-$sql1 = "SELECT id, event_name, event_location, event_date, event_time, event_course 
-         FROM institutional_events 
-         WHERE status = 'approved'";
+$sql1 = "SELECT id, event_name, event_location, event_date, event_time, event_course, event_id, status 
+         FROM institutional_events";
 $result1 = $conn->query($sql1);
 if ($result1 && $result1->num_rows > 0) {
     while ($row = $result1->fetch_assoc()) {
@@ -36,11 +35,11 @@ if ($result1 && $result1->num_rows > 0) {
 $organizational = [];
 
 if ($officer_org) {
-    $stmt2 = $conn->prepare("
-        SELECT id, event_name, event_location, event_date, event_time, event_course, organization
-        FROM organizational_events 
-        WHERE status = 'approved' AND organization = ?
-    ");
+$stmt2 = $conn->prepare("
+    SELECT id, event_name, event_location, event_date, event_time, event_course, organization, event_id, status
+    FROM organizational_events 
+    WHERE organization = ?
+");
     $stmt2->bind_param("s", $officer_org);
     $stmt2->execute();
     $result2 = $stmt2->get_result();
@@ -61,35 +60,10 @@ $conn->close();
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create Event</title>
-  <link rel="stylesheet" href="create_event.css">
+  <link rel="stylesheet" href="/officerDashboardCopy/create_event/css/create_event.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-<style>
-.approved-events {
-  font-family: poppins, sans-serif;
-  width: 90%;
-  margin: 30px auto;
-}
 
-.event-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 40px;
-}
-
-.event-table th, .event-table td {
-  font-family: poppins, sans-serif;
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: center;
-}
-
-.event-table th {
-  background-color: maroon;
-  color: white;
-}
-
-
-</style>
 <body>
   <nav>
     <div class="nav-left">
@@ -113,51 +87,77 @@ $conn->close();
 
   <!-- ✅ Display approved events -->
   <div class="approved-events">
-    <h2>Approved Institutional Events</h2>
-    <?php if (!empty($institutional)): ?>
-      <table class="event-table">
-        <tr>
-          <th>Event Name</th>
-          <th>Location</th>
-          <th>Date</th>
-          <th>Time</th>
-        </tr>
-        <?php foreach ($institutional as $event): ?>
-          <tr onclick="window.location.href='/officerDashboardCopy/attendance/attendance.php?event_id=<?= urlencode($event['id']) ?>&type=institutional'" style="cursor:pointer;">
-            <td><?= htmlspecialchars($event['event_name']) ?></td>
-            <td><?= htmlspecialchars($event['event_location']) ?></td>
-            <td><?= htmlspecialchars($event['event_date']) ?></td>
-            <td><?= htmlspecialchars($event['event_time']) ?></td>
-          </tr>
-        <?php endforeach; ?>
-      </table>
-    <?php else: ?>
-      <p>No approved institutional events yet.</p>
-    <?php endif; ?>
+    <h2>Institutional Events</h2>
+    <div class="event-grid">
+    <?php foreach ($institutional as $event): ?>
+      <div class="event-card">
+        <h3><?= htmlspecialchars($event['event_name']) ?></h3>
 
-    <h2>Approved Organizational Events</h2>
-    <?php if (!empty($organizational)): ?>
-      <table class="event-table">
-        <tr>
-          <th>Event Name</th>
-          <th>Location</th>
-          <th>Date</th>
-          <th>Time</th>
-          <th>Course</th>
-        </tr>
-        <?php foreach ($organizational as $event): ?>
-          <tr onclick="window.location.href='/officerDashboardCopy/attendance/attendance.php?event_id=<?= urlencode($event['id']) ?>&type=organizational'" style="cursor:pointer;">
-            <td><?= htmlspecialchars($event['event_name']) ?></td>
-            <td><?= htmlspecialchars($event['event_location']) ?></td>
-            <td><?= htmlspecialchars($event['event_date']) ?></td>
-            <td><?= htmlspecialchars($event['event_time']) ?></td>
-            <td><?= htmlspecialchars($event['event_course']) ?></td>
-          </tr>
-        <?php endforeach; ?>
-      </table>
-    <?php else: ?>
-      <p>No approved organizational events yet.</p>
-    <?php endif; ?>
+        <div class="event-row">
+            <i class="fa-solid fa-location-dot"></i>
+            <?= htmlspecialchars($event['event_location']) ?>
+        </div>
+
+        <div class="event-row">
+            <i class="fa-solid fa-calendar-days"></i>
+            <?= htmlspecialchars($event['event_date']) ?>
+        </div>
+
+        <div class="event-row">
+            <i class="fa-solid fa-clock"></i>
+            <?= htmlspecialchars($event['event_time']) ?>
+        </div>
+
+        <p class="event-status <?= strtolower($event['status']) ?>"><?= htmlspecialchars($event['status']) ?></p>
+
+          <div class="card-buttons">
+              <button onclick="window.location.href='/officerDashboardCopy/attendance/attendance.php?event_id=<?= $event['id'] ?>&type=institutional'">
+                  Attendance
+              </button>
+              <button onclick="window.location.href='event_status.php?event_id=<?= $event['event_id'] ?>&type=institutional'">
+                  View Documents
+              </button>
+          </div>
+      </div>
+    <?php endforeach; ?>
+    </div>
+
+    <h2>Organizational Events</h2>
+    <div class="event-grid">
+    <?php foreach ($organizational as $event): ?>
+        <div class="event-card">
+            <h3><?= htmlspecialchars($event['event_name']) ?></h3>
+
+            <div class="event-row">
+                <i class="fa-solid fa-location-dot"></i>
+                <?= htmlspecialchars($event['event_location']) ?>
+            </div>
+
+            <div class="event-row">
+                <i class="fa-solid fa-calendar-days"></i>
+                <?= htmlspecialchars($event['event_date']) ?>
+            </div>
+
+            <div class="event-row">
+                <i class="fa-solid fa-clock"></i>
+                <?= htmlspecialchars($event['event_time']) ?>
+            </div>
+
+
+            <p class="event-status <?= strtolower($event['status']) ?>"> <?= htmlspecialchars($event['status']) ?></p>
+
+
+            <div class="card-buttons">
+                <button onclick="window.location.href='/officerDashboardCopy/attendance/attendance.php?event_id=<?= $event['event_id'] ?>&type=organizational'">
+                    Attendance
+                </button>
+                <button onclick="window.location.href='event_status.php?event_id=<?= $event['event_id'] ?>&type=organizational'">
+                    View Documents
+                </button>
+            </div>
+        </div>
+    <?php endforeach; ?>
+    </div>
   </div>
 
   <script>
