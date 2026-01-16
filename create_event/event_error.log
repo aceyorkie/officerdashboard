@@ -1,0 +1,103 @@
+[15-Jan-2026 18:24:09 Europe/Berlin] === EVENT DOCS PROCESS START ===
+[15-Jan-2026 18:24:09 Europe/Berlin] Submitter ID: 20000
+[15-Jan-2026 18:24:09 Europe/Berlin] Submitter Role: Officer
+[15-Jan-2026 18:24:09 Europe/Berlin] PHP Warning:  Undefined variable $recipient_id in C:\xampp\htdocs\officerDashboardCopy\notification.php on line 16
+[15-Jan-2026 18:24:09 Europe/Berlin] PHP Warning:  Undefined variable $request_id in C:\xampp\htdocs\officerDashboardCopy\notification.php on line 17
+[15-Jan-2026 18:24:09 Europe/Berlin] PHP Warning:  Undefined variable $event_id in C:\xampp\htdocs\officerDashboardCopy\notification.php on line 18
+[15-Jan-2026 18:24:09 Europe/Berlin] PHP Warning:  Undefined variable $org_id in C:\xampp\htdocs\officerDashboardCopy\notification.php on line 19
+[15-Jan-2026 18:24:09 Europe/Berlin] Submitter Name: EMPTY
+[15-Jan-2026 18:24:09 Europe/Berlin] Event created with ID: 51
+[15-Jan-2026 18:24:09 Europe/Berlin] ---- NOTIFICATION LOOP START ----
+[15-Jan-2026 18:24:09 Europe/Berlin] Role: President | Target ID: 60949
+[15-Jan-2026 18:24:09 Europe/Berlin] SKIPPED — empty id or submitter name
+[15-Jan-2026 18:24:09 Europe/Berlin] Role: Adviser | Target ID: 20000
+[15-Jan-2026 18:24:09 Europe/Berlin] SKIPPED — empty id or submitter name
+[15-Jan-2026 18:24:09 Europe/Berlin] Role: Program Head | Target ID: 20021
+[15-Jan-2026 18:24:09 Europe/Berlin] SKIPPED — empty id or submitter name
+[15-Jan-2026 18:24:09 Europe/Berlin] Role: Dean | Target ID: 9090
+[15-Jan-2026 18:24:09 Europe/Berlin] SKIPPED — empty id or submitter name
+[15-Jan-2026 18:24:09 Europe/Berlin] Role: VP | Target ID: 10101
+[15-Jan-2026 18:24:09 Europe/Berlin] SKIPPED — empty id or submitter name
+[15-Jan-2026 18:24:09 Europe/Berlin] Role: OSA | Target ID: 20001
+[15-Jan-2026 18:24:09 Europe/Berlin] SKIPPED — empty id or submitter name
+[15-Jan-2026 18:24:09 Europe/Berlin] ---- NOTIFICATION LOOP END ----
+[15-Jan-2026 19:13:51 Europe/Berlin] INVALID SESSION — missing ID or role
+[15-Jan-2026 19:13:51 Europe/Berlin] Submitter Name: Raven Manulat
+[15-Jan-2026 19:13:51 Europe/Berlin] Event created with ID: 52
+[15-Jan-2026 19:13:51 Europe/Berlin] ---- NOTIFICATION LOOP START ----
+[15-Jan-2026 19:13:51 Europe/Berlin] Role: President | Target ID: 60949
+[15-Jan-2026 19:13:51 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 19:13:51 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 19:13:51 Europe/Berlin] Recipient ID: 60949 | Role: President | Request: 20000 | Event: 52
+[15-Jan-2026 19:13:51 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 19:13:51 Europe/Berlin] Role: Adviser | Target ID: 20000
+[15-Jan-2026 19:13:51 Europe/Berlin] SKIPPED self notification
+[15-Jan-2026 19:13:51 Europe/Berlin] Role: Program Head | Target ID: 20021
+[15-Jan-2026 19:13:51 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 19:13:51 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 19:13:51 Europe/Berlin] Recipient ID: 20021 | Role: Program Head | Request: 20000 | Event: 52
+[15-Jan-2026 19:13:51 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 19:13:51 Europe/Berlin] Role: Dean | Target ID: 9090
+[15-Jan-2026 19:13:51 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 19:13:51 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 19:13:51 Europe/Berlin] Recipient ID: 9090 | Role: Dean | Request: 20000 | Event: 52
+[15-Jan-2026 19:13:51 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 19:13:51 Europe/Berlin] Role: VP | Target ID: 10101
+[15-Jan-2026 19:13:51 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 19:13:51 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 19:13:51 Europe/Berlin] Recipient ID: 10101 | Role: VP | Request: 20000 | Event: 52
+[15-Jan-2026 19:13:51 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 19:13:51 Europe/Berlin] Role: OSA | Target ID: 20001
+[15-Jan-2026 19:13:51 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 19:13:51 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 19:13:51 Europe/Berlin] Recipient ID: 20001 | Role: OSA | Request: 20000 | Event: 52
+[15-Jan-2026 19:13:51 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 19:13:51 Europe/Berlin] ---- NOTIFICATION LOOP END ----
+[15-Jan-2026 19:58:13 Europe/Berlin] INVALID SESSION — missing ID or role
+[15-Jan-2026 19:58:13 Europe/Berlin] Submitter Name: EMPTY
+[15-Jan-2026 19:58:13 Europe/Berlin] Event created with ID: 53
+[15-Jan-2026 19:58:13 Europe/Berlin] ---- NOTIFICATION LOOP START ----
+[15-Jan-2026 19:58:13 Europe/Berlin] Role: President | Target ID: 60949
+[15-Jan-2026 19:58:13 Europe/Berlin] SKIPPED self notification
+[15-Jan-2026 19:58:13 Europe/Berlin] Role: Adviser | Target ID: 20000
+[15-Jan-2026 19:58:13 Europe/Berlin] SKIPPED — empty submitter name
+[15-Jan-2026 19:58:13 Europe/Berlin] Role: Program Head | Target ID: 20021
+[15-Jan-2026 19:58:13 Europe/Berlin] SKIPPED — empty submitter name
+[15-Jan-2026 19:58:13 Europe/Berlin] Role: Dean | Target ID: 9090
+[15-Jan-2026 19:58:13 Europe/Berlin] SKIPPED — empty submitter name
+[15-Jan-2026 19:58:13 Europe/Berlin] Role: VP | Target ID: 10101
+[15-Jan-2026 19:58:13 Europe/Berlin] SKIPPED — empty submitter name
+[15-Jan-2026 19:58:13 Europe/Berlin] Role: OSA | Target ID: 20001
+[15-Jan-2026 19:58:13 Europe/Berlin] SKIPPED — empty submitter name
+[15-Jan-2026 19:58:13 Europe/Berlin] ---- NOTIFICATION LOOP END ----
+[15-Jan-2026 20:04:55 Europe/Berlin] Submitter Name: Ace York Basilan
+[15-Jan-2026 20:04:55 Europe/Berlin] Event created with ID: 54
+[15-Jan-2026 20:04:55 Europe/Berlin] ---- NOTIFICATION LOOP START ----
+[15-Jan-2026 20:04:55 Europe/Berlin] Role: President | Target ID: 60949
+[15-Jan-2026 20:04:55 Europe/Berlin] SKIPPED self notification
+[15-Jan-2026 20:04:55 Europe/Berlin] Role: Adviser | Target ID: 20000
+[15-Jan-2026 20:04:55 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 20:04:55 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 20:04:55 Europe/Berlin] Recipient ID: 20000 | Role: Adviser | Request: 60949 | Event: 54
+[15-Jan-2026 20:04:55 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 20:04:55 Europe/Berlin] Role: Program Head | Target ID: 20021
+[15-Jan-2026 20:04:55 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 20:04:55 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 20:04:55 Europe/Berlin] Recipient ID: 20021 | Role: Program Head | Request: 60949 | Event: 54
+[15-Jan-2026 20:04:55 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 20:04:55 Europe/Berlin] Role: Dean | Target ID: 9090
+[15-Jan-2026 20:04:55 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 20:04:55 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 20:04:55 Europe/Berlin] Recipient ID: 9090 | Role: Dean | Request: 60949 | Event: 54
+[15-Jan-2026 20:04:55 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 20:04:55 Europe/Berlin] Role: VP | Target ID: 10101
+[15-Jan-2026 20:04:55 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 20:04:55 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 20:04:55 Europe/Berlin] Recipient ID: 10101 | Role: VP | Request: 60949 | Event: 54
+[15-Jan-2026 20:04:55 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 20:04:55 Europe/Berlin] Role: OSA | Target ID: 20001
+[15-Jan-2026 20:04:55 Europe/Berlin] CALLING sendNotification()
+[15-Jan-2026 20:04:55 Europe/Berlin] sendNotification() ENTERED
+[15-Jan-2026 20:04:55 Europe/Berlin] Recipient ID: 20001 | Role: OSA | Request: 60949 | Event: 54
+[15-Jan-2026 20:04:55 Europe/Berlin] Notification inserted successfully
+[15-Jan-2026 20:04:55 Europe/Berlin] ---- NOTIFICATION LOOP END ----

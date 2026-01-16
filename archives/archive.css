@@ -1,0 +1,93 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f5f5f5;
+    padding: 20px;
+}
+
+h2{
+    color: maroon;
+    margin-bottom: 20px;
+}
+
+.main-content{
+    margin-left: var(--side-nav-width);
+    margin-top: var(--top-nav-height);
+    padding: 24px;
+}
+
+.search{
+    margin-bottom: 10px;
+    padding: 8px;
+    width: 300px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+.filter{
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.archive-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.archive-table th, .archive-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.archive-table th {
+      background: #e8e8e8;
+  color: gray;
+  padding: 14px;
+  font-weight: 600;
+    text-align: left;
+}
+
+.archive-table a {
+    color: maroon;
+    text-decoration: none;
+}
+
+.pagination {
+    margin: 15px 0;
+    text-align: center;
+}
+
+.pagination button {
+    padding: 6px 12px;
+    margin: 0 3px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+}
+
+.pagination button.active {
+    background: maroon;
+    color: #fff;
+    border-color: maroon;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.filtered-out {
+    display: none !important;
+}

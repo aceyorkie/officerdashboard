@@ -10,15 +10,61 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-$id = $_GET['id'];
+$id = intval($_GET['id']); // leave request ID
 $action = $_GET['action'];
 
 if ($action === 'approve') {
-    $conn->query("DELETE FROM user_organizations WHERE user_id = (SELECT id_no FROM leave_requests WHERE id = $id) AND organization_name = (SELECT organization FROM leave_requests WHERE id = $id)");
-    $conn->query("UPDATE leave_requests SET status = 'approved' WHERE id = $id");
-    echo "Request approved and user removed from organization.";
-} elseif ($action === 'reject') {
-    $conn->query("UPDATE leave_requests SET status = 'rejected' WHERE id = $id");
+
+    // STEP 1: GET MEMBER INFO FROM leave_requests
+    $query = $conn->prepare("
+        SELECT lr.id_no AS user_id, u.username, u.user_year, lr.organization
+        FROM leave_requests lr
+        LEFT JOIN user_organizations u 
+        ON lr.id_no = u.user_id AND lr.organization = u.organization_name
+        WHERE lr.id = ?
+    ");
+    $query->bind_param("i", $id);
+    $query->execute();
+    $result = $query->get_result();
+    $user = $result->fetch_assoc();
+
+    if ($user) {
+        $userId = $user['user_id'];
+        $username = $user['username'] ?: 'Unknown';
+        $year = $user['user_year'] ?: 'Unknown';
+        $org = $user['organization'];
+
+        // STEP 2: INSERT INTO left_members
+        $insertLeft = $conn->prepare("
+            INSERT INTO left_members (user_id, username, user_year, organization_name)
+            VALUES (?, ?, ?, ?)
+        ");
+        $insertLeft->bind_param("ssss", $userId, $username, $year, $org);
+        $insertLeft->execute();
+
+        // STEP 3: DELETE FROM user_organizations
+        $delete = $conn->prepare("
+            DELETE FROM user_organizations 
+            WHERE user_id = ? AND organization_name = ?
+        ");
+        $delete->bind_param("ss", $userId, $org);
+        $delete->execute();
+    }
+
+    // STEP 4: UPDATE REQUEST STATUS
+    $updateReq = $conn->prepare("UPDATE leave_requests SET status = 'approved' WHERE id = ?");
+    $updateReq->bind_param("i", $id);
+    $updateReq->execute();
+
+    echo "Request approved. User moved to left_members.";
+}
+
+elseif ($action === 'reject') {
+
+    $updateReq = $conn->prepare("UPDATE leave_requests SET status = 'rejected' WHERE id = ?");
+    $updateReq->bind_param("i", $id);
+    $updateReq->execute();
+
     echo "Request rejected.";
 }
 

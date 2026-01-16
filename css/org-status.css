@@ -1,0 +1,235 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f5f5f5;
+    padding: 20px;
+}
+
+.main-content{
+    margin-left: var(--side-nav-width);
+    margin-top: var(--top-nav-height);
+    padding: 24px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 32px;
+    color: #700000;
+}
+
+/* GRID WRAPPER */
+.stats-grid {
+    width: 100%;
+    max-width: 1300px;
+    margin: 10px auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Desktop: 3 columns */
+    gap: 10px;
+}
+
+/* EACH CARD */
+.stat-box {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 150px;
+    border: 1px solid #e5e5e5;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: 0.25s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 22px rgba(0,0,0,0.12);
+}
+
+/* TITLE */
+.stat-box p {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #600000;
+}
+
+/* NUMBER */
+.stat-box h2 {
+    margin-top: 15px;
+    margin-bottom: 0%;
+    font-size: 50px;
+    font-weight: 800;
+    color: #900000;
+}
+
+
+/* ===========================
+      RESPONSIVE BREAKPOINTS
+   =========================== */
+
+/* Tablet (2 cards per row) */
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .stat-box h2 {
+        font-size: 42px; /* slightly smaller */
+    }
+
+    .stat-box p {
+        font-size: 16px;
+    }
+}
+
+/* Mobile (1 card per row) */
+@media (max-width: 600px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .stat-box {
+        min-height: 130px;
+        padding: 18px;
+    }
+
+    .stat-box h2 {
+        font-size: 36px;
+    }
+
+    .stat-box p {
+        font-size: 15px;
+    }
+}
+
+.chart-wrapper {
+    width: 100%;
+    max-width: 1300px;
+    margin: 40px auto;
+}
+
+.chart-box {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5e5e5;
+
+    /* 👇 THIS FIXES EVERYTHING */
+    display: flex;
+    flex-direction: column;
+
+    min-height: 450px; 
+}
+
+/* Title */
+.chart-box h3 {
+    margin: 0 0 10px;
+    color: #600000;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.year-form {
+    margin-bottom: 10px;
+}
+
+.year-form select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #bbb;
+}
+
+/* Canvas now fills remaining space PERFECTLY */
+.chart-box canvas {
+    width: 100% !important;
+    height: 100% !important;
+    flex-grow: 1;      /* expands inside the box */
+    max-height: 350px;
+}
+
+.org-card {
+    max-width: 1250px;
+    margin: 10px auto;
+    padding: 25px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.org-card-left img {
+    width: 140px;
+    height: 140px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 3px solid #eee;
+}
+
+.org-card-right h2 {
+    margin: 0 0 10px 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: #800000; /* Maroon theme */
+}
+
+.org-description {
+    color: #444;
+    font-size: 15px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.org-meta {
+    display: flex;
+    gap: 40px;
+    font-size: 14px;
+    color: #333;
+}
+
+.org-meta span strong {
+    color: #800000;
+}
+
+@media(max-width: 700px) {
+    .org-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .org-card-left img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .org-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .main-content {
+        margin-left: 0;
+        margin-top: 0;
+    }
+}
+
+

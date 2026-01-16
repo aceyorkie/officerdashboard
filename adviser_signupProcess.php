@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($result->num_rows > 0) {
         echo "ID No. already exists.";
     } else {
-        $sql = $conn->prepare("INSERT INTO adviser (id_no, name, position, organization, password, department) VALUES (?, ?, ?, ?, ?, ?)");
+        $sql = $conn->prepare("INSERT INTO adviser (id_no, name, organization, password, department) VALUES (?, ?, ?, ?, ?, ?)");
         $sql->bind_param("ssssss", $id_no, $name, $position, $organization, $password, $department);
 
         if ($sql->execute()) {

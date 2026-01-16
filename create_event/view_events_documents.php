@@ -22,7 +22,15 @@ if ($request_id <= 0 || $event_id <= 0 || $signatory_id <= 0) {
 }
 
 // ✅ ADDED: Verify adviser has access to this event
-$checkSql = "SELECT 1 FROM event_signature_flow WHERE request_id = ? AND event_id = ? AND role = 'Adviser' AND signatory_id = ?";
+$checkSql = "
+    SELECT 1 
+    FROM event_signature_flow 
+    WHERE request_id = ? 
+      AND event_id = ? 
+      AND signatory_id = ?
+      AND status IN ('pending', 'signed')
+";
+
 $checkStmt = $conn->prepare($checkSql);
 $checkStmt->bind_param("iii", $request_id, $event_id, $signatory_id);
 $checkStmt->execute();

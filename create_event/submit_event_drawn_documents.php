@@ -35,7 +35,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    $allowedRoles = ['Adviser', 'Program Head', 'President', 'Dean', 'VP', 'OSA'];
+
+    if (!in_array($role, $allowedRoles, true)) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Invalid signing role'
+        ]);
+        exit;
+    }
+
     error_log("DEBUG: request_id=$request_id, event_id=$event_id, role=$role");
+
+    // 🔒 SECURITY: only assigned signatory can sign
+    session_start();
+    $current_user = $_SESSION['id_no'] ?? null;
+
+    $auth = $conn->prepare("
+        SELECT signatory_id
+        FROM event_signature_flow
+        WHERE request_id = ? AND event_id = ? AND role = ?
+        LIMIT 1
+    ");
+    $auth->bind_param("iis", $request_id, $event_id, $role);
+    $auth->execute();
+    $auth->bind_result($assigned_id);
+    $auth->fetch();
+    $auth->close();
+
+    if (!$assigned_id || $assigned_id != $current_user) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'You are not authorized to sign for this role'
+        ]);
+        exit;
+    }
 
     if (isset($_FILES['final_pdf']) && $_FILES['final_pdf']['error'] === UPLOAD_ERR_OK) {
         $originalPath = $_POST['original_path'] ?? '';
@@ -132,30 +166,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $stmt->close();
 
-    // ✅ Activate next role
-    if (!empty($order)) {
-        $next = $order + 1;
+if (!empty($order)) {
+    $next = $order + 1;
+
+    $checkNext = $conn->prepare("
+        SELECT COUNT(*) 
+        FROM event_signature_flow
+        WHERE request_id = ? AND event_id = ? AND sequence_order = ?
+    ");
+    $checkNext->bind_param("iii", $request_id, $event_id, $next);
+    $checkNext->execute();
+    $checkNext->bind_result($hasNext);
+    $checkNext->fetch();
+    $checkNext->close();
+
+    if ($hasNext) {
         $stmt = $conn->prepare("
             UPDATE event_signature_flow 
             SET status = 'pending' 
-            WHERE request_id = ? AND sequence_order = ? AND event_id = ?
+            WHERE request_id = ? AND event_id = ? AND sequence_order = ?
         ");
-        if ($stmt === false) {
-            echo json_encode(['status' => 'error', 'message' => 'Prepare failed: ' . $conn->error]);
-            exit;
-        }
-        $stmt->bind_param("iii", $request_id, $next, $event_id);
-        if (!$stmt->execute()) {
-            echo json_encode(['status' => 'error', 'message' => 'Next role update failed: ' . $stmt->error]);
-            $stmt->close();
-            exit;
-        }
-        $next_affected = $stmt->affected_rows;
-        error_log("DEBUG: Next role update affected $next_affected rows (order=$order, next=$next)");
+        $stmt->bind_param("iii", $request_id, $event_id, $next);
+        $stmt->execute();
         $stmt->close();
-    } else {
-        error_log("DEBUG: No next order (this is the last role)");
     }
+}
 
     echo json_encode(['status' => 'success', 'message' => 'Documents submitted successfully']);
     $conn->close();
@@ -163,4 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 echo json_encode(['status' => 'error', 'message' => 'Invalid request method']);
+
+header("Location: event_request.php?success=1");
+exit();
 ?>

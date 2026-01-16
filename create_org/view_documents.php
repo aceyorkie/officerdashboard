@@ -1,34 +1,53 @@
 <?php
 header('Content-Type: application/json');
 
-// Database connection
-$host = 'localhost';
-$db = 'practice_db';
-$user = 'root';
-$pass = '';
-$conn = new mysqli($host, $user, $pass, $db);
-
+$conn = new mysqli('localhost', 'root', '', 'practice_db');
 if ($conn->connect_error) {
-    die(json_encode(['error' => 'Database connection failed.']));
-}
-
-// Sanitize input
-$request_id = isset($_GET['request_id']) ? intval($_GET['request_id']) : 0;
-$signatory_id = isset($_GET['signatory_id']) ? $conn->real_escape_string($_GET['signatory_id']) : '';
-
-if ($request_id <= 0 || !$signatory_id) {
-    echo json_encode(['error' => 'Invalid request ID.']);
+    echo json_encode([]);
     exit;
 }
 
-$checkSql = "SELECT 1 FROM signature_flow WHERE request_id = ? AND role = 'Adviser' AND signatory_id = ?";
-$checkStmt = $conn->prepare($checkSql);
-$checkStmt->bind_param("is", $request_id, $signatory_id);
+$org_id = isset($_GET['org_id']) ? intval($_GET['org_id']) : 0;
+$signatory_id = isset($_GET['signatory_id']) ? intval($_GET['signatory_id']) : 0;
+
+if ($org_id <= 0 || $signatory_id <= 0) {
+    echo json_encode([]);
+    exit;
+}
+
+/* 🔹 Derive request_id from org_id */
+$getRequest = $conn->prepare("
+    SELECT request_id
+    FROM document_files
+    WHERE org_id = ?
+    ORDER BY request_id DESC
+    LIMIT 1
+");
+$getRequest->bind_param("i", $org_id);
+$getRequest->execute();
+$getRequest->bind_result($request_id);
+$getRequest->fetch();
+$getRequest->close();
+
+if (!$request_id) {
+    echo json_encode([]);
+    $conn->close();
+    exit;
+}
+
+/* 🔒 Security check: must be part of signature flow */
+$checkStmt = $conn->prepare("
+    SELECT 1
+    FROM signature_flow
+    WHERE request_id = ?
+      AND signatory_id = ?
+    LIMIT 1
+");
+$checkStmt->bind_param("ii", $request_id, $signatory_id);
 $checkStmt->execute();
 $checkStmt->store_result();
 
 if ($checkStmt->num_rows === 0) {
-    // Not assigned to this Program Head
     echo json_encode([]);
     $checkStmt->close();
     $conn->close();
@@ -36,23 +55,25 @@ if ($checkStmt->num_rows === 0) {
 }
 $checkStmt->close();
 
-// Base path (adjust depending on your project location)
-$basePath = 'http://localhost/officerDashboardCopy/create_org/'; // or your domain like https://yoursite.com/
+/* 📄 Fetch documents */
+$basePath = 'http://localhost/officerDashboardCopy/create_org/';
 
-// Prepare query to get matching documents
-$stmt = $conn->prepare("SELECT file_name, file_path, doc_type FROM document_files WHERE request_id = ?");
+$stmt = $conn->prepare("
+    SELECT file_name, file_path, doc_type
+    FROM document_files
+    WHERE request_id = ?
+");
 $stmt->bind_param("i", $request_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
 $docs = [];
 while ($row = $result->fetch_assoc()) {
-    // Clean path and build full URL
     $row['file_path'] = $basePath . $row['file_path'];
     $docs[] = $row;
 }
 
 echo json_encode($docs);
+
 $stmt->close();
 $conn->close();
-?>

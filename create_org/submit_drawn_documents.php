@@ -122,64 +122,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     /* ------------------------------------------------------
-       UPDATE SIGNATURE STATUS
+    VERIFY SIGNER & ROLE IS CURRENT
+    ------------------------------------------------------ */
+    $verify = $conn->prepare("
+        SELECT sequence_order
+        FROM signature_flow
+        WHERE request_id = ?
+        AND role = ?
+        AND status = 'pending'
+        AND signatory_id IS NOT NULL
+        LIMIT 1
+    ");
+    $verify->bind_param("is", $request_id, $role);
+    $verify->execute();
+    $verify->bind_result($order);
+    $verify->fetch();
+    $verify->close();
+
+    if (!$order) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'This role is not allowed to sign at this time.'
+        ]);
+        exit;
+    }
+
+    /* ------------------------------------------------------
+    MARK CURRENT ROLE AS SIGNED
     ------------------------------------------------------ */
     $now = date("Y-m-d H:i:s");
 
-    $stmt = $conn->prepare("
-        UPDATE signature_flow 
-        SET signed_at = ?, status = 'signed' 
+    $update = $conn->prepare("
+        UPDATE signature_flow
+        SET status = 'signed', signed_at = ?
         WHERE request_id = ? AND role = ?
     ");
+    $update->bind_param("sis", $now, $request_id, $role);
 
-    if (!$stmt) {
-        echo json_encode(['status' => 'error', 'message' => 'Prepare failed: ' . $conn->error]);
+    if (!$update->execute()) {
+        echo json_encode(['status' => 'error', 'message' => 'Failed to update signature']);
         exit;
     }
-
-    $stmt->bind_param("sis", $now, $request_id, $role);
-
-    if (!$stmt->execute()) {
-        echo json_encode(['status' => 'error', 'message' => 'Signature update failed: ' . $stmt->error]);
-        $stmt->close();
-        exit;
-    }
-
-    $stmt->close();
+    $update->close();
 
     /* ------------------------------------------------------
-       GET ORDER OF CURRENT ROLE
+    ACTIVATE NEXT ROLE
     ------------------------------------------------------ */
-    $stmt = $conn->prepare("
-        SELECT sequence_order 
-        FROM signature_flow 
-        WHERE request_id = ? AND role = ?
-        LIMIT 1
+    $nextOrder = $order + 1;
+
+    $next = $conn->prepare("
+        UPDATE signature_flow
+        SET status = 'pending'
+        WHERE request_id = ?
+        AND sequence_order = ?
+        AND status = 'waiting'
     ");
-    $stmt->bind_param("is", $request_id, $role);
-    $stmt->execute();
-    $stmt->bind_result($order);
-    $stmt->fetch();
-    $stmt->close();
+    $next->bind_param("ii", $request_id, $nextOrder);
+    $next->execute();
+    $next->close();
 
-    if (!empty($order)) {
-        $next = $order + 1;
-
-        $stmt = $conn->prepare("
-            UPDATE signature_flow 
-            SET status = 'pending'
-            WHERE request_id = ? AND sequence_order = ?
-        ");
-        $stmt->bind_param("ii", $request_id, $next);
-
-        if (!$stmt->execute()) {
-            echo json_encode(['status' => 'error', 'message' => 'Next role update failed: ' . $stmt->error]);
-            $stmt->close();
-            exit;
-        }
-
-        $stmt->close();
-    }
 
     echo json_encode(['status' => 'success', 'message' => 'Document signed and updated.']);
     exit;

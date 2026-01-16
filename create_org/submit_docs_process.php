@@ -2,7 +2,6 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-/* MAIN DB */
 $conn = new mysqli("localhost", "root", "", "practice_db");
 if ($conn->connect_error) die("DB error: " . $conn->connect_error);
 
@@ -12,7 +11,6 @@ session_start();
 $officer_id = $_SESSION['id_no'] ?? null;
 if (!$officer_id) die("Not authenticated");
 
-/* FETCH OFFICER INFO */
 $officer_name = "";
 $officerRole = "";
 
@@ -25,16 +23,15 @@ $stmt->fetch();
 $stmt->close();
 $org->close();
 
+$org_id = time();
 $request_id = $officer_id;
 
-/* GET POST VALUES */
 $adviser_id      = $_POST["adviser_id"]      ?? null;
 $programhead_id  = $_POST["programhead_id"]  ?? null;
 $org_code        = $_POST["org_code"]        ?? null;
 $doc_type        = $_POST["doc_type"]        ?? null;
 $doc_purpose     = $_POST["doc_purpose"]     ?? null;
 
-/* DOCUMENT UPLOAD */
 $doc_types = [
     "Application Letter",
     "Constitution and By-laws",
@@ -61,8 +58,8 @@ if (!empty($_FILES['docs']['tmp_name'])) {
         $docLabel = $doc_types[$i];
 
         /* FIXED CHECK (use saved filename) */
-        $q = $conn->prepare("SELECT COUNT(*) FROM document_files WHERE request_id=? AND file_name=?");
-        $q->bind_param("is",$request_id,$safe_name);
+        $q = $conn->prepare("SELECT COUNT(*) FROM document_files WHERE org_id=? AND file_name=?");
+        $q->bind_param("is",$org_id,$safe_name);
         $q->execute();
         $q->bind_result($exists);
         $q->fetch();
@@ -71,11 +68,14 @@ if (!empty($_FILES['docs']['tmp_name'])) {
         if ($exists == 0) {
             $stmt = $conn->prepare("
                 INSERT INTO document_files 
-                (request_id, file_name, file_path, doc_type, org_code, request_type, organization_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?)");
+                (request_id, org_id, file_name, file_path, doc_type, org_code, request_type, organization_type)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ");
 
-            $stmt->bind_param("issssss",
+            $stmt->bind_param(
+                "iissssss",
                 $request_id,
+                $org_id,
                 $safe_name,
                 $target,
                 $docLabel,
@@ -98,13 +98,11 @@ $check->fetch();
 $check->close();
 
 if ($c == 0) {
-
-    // LOAD hidden signatory IDs
     $dean_id = $_POST["dean_id"] ?? null;
     $vp_id   = $_POST["vp_id"] ?? null;
     $osa_id  = $_POST["osa_id"] ?? null;
 
-    if ($doc_purpose === "Academic") {
+    if ($doc_purpose === "Academic" || $doc_purpose === "Department") {
         $roles = [
             ["President",     null],
             ["Adviser",       $adviser_id],
@@ -114,7 +112,6 @@ if ($c == 0) {
             ["OSA",           $osa_id]
         ];
     } else {
-        // NON-ACADEMIC removes Program Head
         $roles = [
             ["President",     null],
             ["Adviser",       $adviser_id],
@@ -124,9 +121,8 @@ if ($c == 0) {
         ];
     }
 
-    foreach ($roles as $i => $row) {
-        $role = $row[0];
-        $signId = $row[1];
+    foreach ($roles as $i => [$role, $signId]) {
+
         $seq = $i + 1;
 
         if ($role === "President") {
@@ -142,11 +138,19 @@ if ($c == 0) {
 
             $stmt = $conn->prepare("
                 INSERT INTO signature_flow 
-                (request_id, role, sequence_order, status, signatory_id, signed_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (request_id, org_id, role, sequence_order, status, signatory_id, signed_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ");
-            $stmt->bind_param("isisss",
-                $request_id, $role, $seq, $status, $signId, $signed_at
+
+            $stmt->bind_param(
+                "iisssis",
+                $request_id,
+                $org_id,
+                $role,
+                $seq,
+                $status,
+                $signId,
+                $signed_at
             );
             $stmt->execute();
             $stmt->close();
@@ -155,25 +159,21 @@ if ($c == 0) {
 
         $status = ($i == 1) ? "pending" : "waiting";
 
-        if (!empty($signId)) {
-            $stmt = $conn->prepare("
-                INSERT INTO signature_flow 
-                (request_id, role, sequence_order, status, signatory_id)
-                VALUES (?, ?, ?, ?, ?)
-            ");
-            $stmt->bind_param("isisi",
-                $request_id, $role, $seq, $status, $signId
-            );
-        } else {
-            $stmt = $conn->prepare("
-                INSERT INTO signature_flow 
-                (request_id, role, sequence_order, status)
-                VALUES (?, ?, ?, ?)
-            ");
-            $stmt->bind_param("isis",
-                $request_id, $role, $seq, $status
-            );
-        }
+        $stmt = $conn->prepare("
+            INSERT INTO signature_flow 
+            (request_id, org_id, role, sequence_order, status, signatory_id)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+
+        $stmt->bind_param(
+            "iisssi",
+            $request_id,
+            $org_id,
+            $role,
+            $seq,
+            $status,
+            $signId
+        );
 
         $stmt->execute();
         $stmt->close();
@@ -181,25 +181,30 @@ if ($c == 0) {
 }
 
 if (!empty($adviser_id))
-    sendNotification($adviser_id, "Adviser", $request_id, $officer_name);
+    sendNotification($adviser_id, "Adviser", $request_id, $officer_name, $org_id);
 
-if ($doc_purpose === "Academic" && !empty($programhead_id))
-    sendNotification($programhead_id, "Program Head", $request_id, $officer_name);
+if (
+    ($doc_purpose === "Academic" || $doc_purpose === "Department")
+    && !empty($programhead_id)
+) {
+    sendNotification($programhead_id, "Program Head", $request_id, $officer_name, $org_id);
+}
 
 if (!empty($dean_id))
-    sendNotification($dean_id, "Dean", $request_id, $officer_name);
+    sendNotification($dean_id, "Dean", $request_id, $officer_name, $org_id);
 
 if (!empty($vp_id))
-    sendNotification($vp_id, "VP", $request_id, $officer_name);
+    sendNotification($vp_id, "VP", $request_id, $officer_name, $org_id);
 
 if (!empty($osa_id))
-    sendNotification($osa_id, "OSA", $request_id, $officer_name);
+    sendNotification($osa_id, "OSA", $request_id, $officer_name, $org_id);
 
-if ($doc_type === "Accreditation") {
+if ($doc_type === "Accreditation" || $doc_type === "Re-Accreditation") {
 
     $org_name = $_POST['org_name'] ?? '';
     $org_desc = $_POST['org_description'] ?? '';
     $org_course = $_POST['org_course'] ?? '';
+    $org_department = $_POST['org_department'] ?? '';
 
     if ($org_name && $org_code && $org_desc) {
 
@@ -217,24 +222,40 @@ if ($doc_type === "Accreditation") {
         if ($doc_purpose === "Academic") {
             $stmt = $db->prepare("
                 INSERT INTO dtp_organization
-                (org_code, org_name, org_description, org_course, org_logo, org_status)
-                VALUES (?, ?, ?, ?, ?, 'pending')");
-            $stmt->bind_param("sssss",$org_code,$org_name,$org_desc,$org_course,$logo_path);
-        } else {
+                (org_id, org_code, org_name, org_description, org_course, org_department, org_logo, org_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')");
+            $stmt->bind_param("issssss", $org_id, $org_code,$org_name,$org_desc,$org_course,$org_department,$logo_path);
+        } elseif ($doc_purpose === "Non-Academic") {
             $stmt = $db->prepare("
                 INSERT INTO nonacad_organization
-                (org_code, org_name, org_description, org_logo, org_status)
-                VALUES (?, ?, ?, ?, 'pending')");
-            $stmt->bind_param("ssss",$org_code,$org_name,$org_desc,$logo_path);
+                (org_id, org_code, org_name, org_description, org_logo, org_status)
+                VALUES (?, ?, ?, ?, ?, 'pending')");
+            $stmt->bind_param("issss",$org_id, $org_code,$org_name,$org_desc,$logo_path);
+        } elseif ($doc_purpose === "Department") {
+            $stmt = $db->prepare("
+                INSERT INTO department
+                (org_id, dept_code, dept_name, dept_description, dept_logo, dept_status)
+                VALUES (?, ?, ?, ?, ?, 'pending')
+            ");
+            $stmt->bind_param("issss", $org_id, $org_code,$org_name, $org_desc, $logo_path );
         }
-
         $stmt->execute();
         $stmt->close();
+
+        $updateOfficer = $db->prepare("
+            UPDATE officer
+            SET organization = ?
+            WHERE id_no = ?
+        ");
+        $updateOfficer->bind_param("si", $org_code, $officer_id);
+        $updateOfficer->execute();
+        $updateOfficer->close();
+
         $db->close();
     }
 }
 
-echo "Documents submitted and signature flow initialized.";
+echo "Documents submitted successfully.";
 exit;
 
 ?>

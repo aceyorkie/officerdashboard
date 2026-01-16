@@ -187,18 +187,17 @@ $orgDb->close();
 
 </head>
 <body>
-  <nav>
-    <div class="nav-left">
-      <img src="/officerDashboardCopy/greetings/umdc-logo.png" alt="Logo" class="logo">
-    </div>
-    <div class="nav-center">
-      <a href="#home" onclick="home()">Home</a>
-      <a href="GMITSmembers.php">Members</a>
-      <a href="#about" onclick="about()">About</a>
-    </div>
-    <div class="nav-right">
-      <a href="#profile" onclick="profile()">Profile</a>
-    </div>
+    <nav>
+      <div class="nav-left">
+          <img src="/officerDashboardCopy/greetings/umdc-logo.png" alt="Logo" class="logo">
+      </div>
+      <div class="nav-center">
+          <a href="/officerDashboardCopy/GMITSofficer.php">Home</a>
+          <a href="/officerDashboardCopy/GMITSmembers.php">Members</a>
+          <a href="/officerDashboardCopy/archives/archive.php">Archives</a>
+          <a href="/officerDashboardCopy/about/about.php">About</a>
+          <a href="/officerDashboardCopy/calendar/calendar.php">Calendar</a>
+      </div>
   </nav>
 
   <div class="main-container">
@@ -237,7 +236,7 @@ $orgDb->close();
           </div>
 
           <div class="preview-container">
-            <div id="docPreview"><p style="color:#888">Select a document to preview and (if you are President) sign/annotate it here.</p></div>
+            <div id="docPreview"><p style="color:#888">Select a document to preview</p></div>
           </div>
         </div>
 
@@ -269,7 +268,7 @@ $orgDb->close();
 
             <!-- ADVISER card -->
             <div class="signatory-card">
-              <div class="sign-box" id="adviser-sign-box"><span>No Signature</span>
+              <div class="sign-box" id="adviser-sign-box"><span>Pending</span>
               </div>
               <div class="sign-info" style="width:100%;">
                 <input list="adviserList" id="adviser_name" name="adviser_name" placeholder="Select Adviser" autocomplete="off" value="<?= htmlspecialchars($adviserData['name']) ?>">
@@ -281,7 +280,7 @@ $orgDb->close();
 
             <!-- PROGRAM HEAD card -->
             <div class="signatory-card">
-              <div class="sign-box" id="ph-sign-box"><span>No Signature</span></div>
+              <div class="sign-box" id="ph-sign-box"><span>Pending</span></div>
               <div class="sign-info" style="width:100%;">
                 <input list="programheadList" id="programhead_name" name="programhead_name" placeholder="Select Program Head" autocomplete="off" value="<?= htmlspecialchars($phData['name']) ?>">
                 <input type="hidden" id="programhead_id" name="programhead_id" value="<?= htmlspecialchars($phData['id']) ?>">
@@ -292,7 +291,7 @@ $orgDb->close();
 
             <!-- DEAN -->
             <div class="signatory-card">
-              <div class="sign-box"><span>No Signature</span></div>
+              <div class="sign-box"><span>Pending</span></div>
               <div class="sign-info" style="width:100%;">
                 <input type="text" value="<?= htmlspecialchars($dean['name'] ?? '') ?>" readonly>
                 <input type="hidden" id="dean_id" name="dean_id" value="<?= htmlspecialchars($dean['id_no'] ?? '') ?>">
@@ -302,7 +301,7 @@ $orgDb->close();
 
             <!-- OSA -->
             <div class="signatory-card">
-              <div class="sign-box"><span>No Signature</span></div>
+              <div class="sign-box"><span>Pending</span></div>
               <div class="sign-info" style="width:100%;">
                 <input type="text" value="<?= htmlspecialchars($osa['name'] ?? '') ?>" readonly>
                 <input type="hidden" id="osa_id" name="osa_id" value="<?= htmlspecialchars($osa['id_no'] ?? '') ?>">
@@ -319,7 +318,6 @@ $orgDb->close();
                 <div class="role">VP</div>
               </div>
             </div>
-
           </div>
         </div>
 
@@ -370,7 +368,7 @@ function loadPreview(requestId, eventId) {
     tableHTML += "</tbody></table>";
 
     document.getElementById("docList").innerHTML = tableHTML;
-    document.getElementById("docPreview").innerHTML = "<p style='color:#888'>Select a document to preview it here.</p>";
+    
   })
   .catch(err => {
     console.error("Error loading docs:", err);

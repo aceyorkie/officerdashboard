@@ -3,14 +3,22 @@ html, body {
     padding: 0;
 }
 body {
-    background-color: #f9f9f9;
+    font-family: 'Poppins', sans-serif;
+    background-color: #f5f5f5;
+    padding: 20px;
 }
 nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 20px;
-    font-family: "Roboto", serif;
+    padding: 18px 25px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    margin-bottom: 30px;
 }
 
 .nav-left .logo {
@@ -22,22 +30,20 @@ nav {
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    justify-content: center;
+    gap: 20px;
 }
 
 .nav-center a,
 .nav-right a {
-    color: rgb(0, 0, 0);
+    color: #333;
+    font-weight: 500;
     text-decoration: none;
-    margin: 0 15px;
+    transition: 0.3s ease;
 }
 
+.nav-center a:hover,
 .nav-right a:hover {
-    color: #7b0000;
-}
-
-.nav-center a:hover {
-    color: #7b0000;
+    color: #bc0000;
 }
 
 h2{
@@ -45,24 +51,39 @@ h2{
     color: #7b0000;
     text-align: center;
 }
-.Documents{
+.Documents {
+    max-width: 1250px;
+    margin: 40px auto;
+    padding: 35px 40px;
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.08);
+    border: 1px solid #e5e9f2;
+}
+
+.download-container {
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    height: auto;
-    position: relative;
+    justify-content: flex-end;
+}
+
+.download-button {
+    background: linear-gradient(135deg, #6d0000, #b00000);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
 }
 
 table.doc-upload {
-    width: 700px; /* fixed width */
+    width: 100%;
     table-layout: fixed; /* prevent auto resizing */
     border-collapse: separate; /* Important: use 'separate' for border-radius to work */
     border-spacing: 0;
-    font-family: "Poppins", sans-serif;
-    margin-top: 20px;
     border: 1px solid #ccc;
-    border-radius: 20px;
+    border-radius: 18px;
     overflow: hidden;
 }
 
@@ -137,41 +158,45 @@ table.doc-upload tr:last-child td:last-child {
 }
 
 .file-name {
-  font-size: 13px;
-  font-style: italic;
-  color: #333;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 150px;
+  font-size: 12px;
+  color: #555;
+  max-width: 180px;
 }
 
-  .doc-viewer-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 30px;
-    margin-top: 30px;
-    flex-wrap: nowrap; /* Ensure they stay side-by-side */
-    overflow-x: auto;   /* Allow horizontal scrolling if needed */
-    width: 100%;
-  }
 
-  .doc-table-wrapper {
-    width: 700px;
-    flex-shrink: 0;
-  }
+.doc-viewer-wrapper {
+  margin-top: 40px;
+}
 
-  .pdf-preview {
-    width: 700px;  /* fixed width for PDF viewer */
-    flex-shrink: 0;
-  }
+.doc-table-wrapper {
+  flex-shrink: 0;
+}
 
-  .pdf-preview iframe {
-    width: 100%;
-    height: 600px;
-    border: 1px solid #ccc;
-  }
+.pdf-preview {
+  background: #ffffff;
+  border-radius: 22px;
+  border: 1px solid #e1e6ef;
+  min-height: 450px;
+}
+
+.pdf-preview iframe {
+  width: 100%;
+  height: 600px;
+  border: 1px solid #ccc;
+}
+
+/* Make document categories align horizontally */
+.doc-meta-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 32px;
+}
+
+/* Make signatory grid span full width */
+.signatory-grid {
+  grid-column: 1 / -1;
+}
+
 
 h3 {
   font-family: 'Poppins', sans-serif;
@@ -184,69 +209,99 @@ h3 {
 /* Container for organization details */
 .org-details-flex {
   display: flex;
-  gap: 30px;
+  gap: 32px;
   align-items: flex-start;
-  background-color: #ffffff;
-  padding: 30px;
-  border-radius: 30px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  margin-top: 20px;
-
+  margin-top: 30px;
+  border-radius: 22px;
 }
 
+
 .org-logo-upload {
-  flex: 0 0 200px;
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.org-logo-upload label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #7b0000;
 }
 
 .org-fields {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
 }
 
 .org-fields input,
 .org-fields textarea {
-  padding: 8px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #d0d7e2;
   font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  background: #ffffff;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.org-fields input:focus,
+.org-fields textarea:focus {
+  outline: none;
+  border-color: maroon;
+  box-shadow: 0 0 0 3px rgba(123,0,0,0.15);
+}
+
+.org-fields textarea {
+  grid-column: span 2;
+  min-height: 90px;
+  resize: vertical;
 }
 
 .logo-preview-box {
-  width: 180px;
-  height: 180px;
-  border: 2px dashed #ccc;
-  border-radius: 10px;
-  position: relative;
+  width: 190px;
+  height: 190px;
+  border: 2px dashed #cfd6e0;
+  border-radius: 16px;
+  background: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f9f9f9;
-  overflow: hidden;
   cursor: pointer;
-  transition: border-color 0.3s;
+  position: relative;
+  transition: all 0.25s ease;
 }
 
 .logo-preview-box:hover {
-  border-color: #888;
+  border-color: maroon;
+  background: #fff5f5;
 }
 
+
 .plus-sign {
-  font-size: 40px;
-  color: #bbb;
-  transition: opacity 0.3s ease;
-  z-index: 1;
+  font-size: 44px;
+  color: #a0a0a0;
+  font-weight: 300;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.logo-preview-box:hover .plus-sign {
+  transform: scale(1.1);
+  opacity: 0.8;
 }
 
 .logo-preview-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 14px;
   display: none;
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
 }
 
 #drawingCanvas {
@@ -264,10 +319,11 @@ h3 {
 }
 
 #pdfViewerWrapper {
-  width: 100%;
-  max-width: 800px;
-  overflow-y: auto;
-  height: 90vh;
+  max-height: 520px;      
+  overflow-y: auto;         
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
 }
 
 .pdf-page-canvas {
@@ -315,8 +371,9 @@ h3 {
   color: white;
   padding: 10px 20px;
   border-radius: 20px;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
   margin-bottom: 15px;
-  margin-top: 20px;
   font-family: 'Poppins', sans-serif;
   max-width: 100%;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
@@ -392,9 +449,18 @@ button[type="button"]:hover {
 }
 
 .doc-category {
-  margin: 20px 0;
-  font-family: 'Poppins', sans-serif;
+  margin-top: 28px;
+  padding: 18px 22px;
+  background: #fafafa;
+  border: 1px solid #e1e6ef;
+  border-radius: 16px;
 }
+
+.doc-category strong {
+  color: #7b0000;
+  font-size: 14px;
+}
+
 
 .doc-category label {
   display: block;

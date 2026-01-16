@@ -148,37 +148,96 @@ if (!empty($organizationType)) {
   }
   $orgDb->close();
 
-  $phQuery = $practice->prepare("
-      SELECT signatory_id 
-      FROM event_signature_flow 
-      WHERE event_id = ? AND role = 'Program Head' LIMIT 1
-  ");
-  $phQuery->bind_param("i", $event_id);
-  $phQuery->execute();
-  $phQuery->bind_result($ph_id);
-  $phQuery->fetch();
-  $phQuery->close();
+$phQuery = $practice->prepare("
+    SELECT signatory_id, status
+    FROM event_signature_flow
+    WHERE event_id = ? AND role = 'Program Head'
+    LIMIT 1
+");
+$phQuery->bind_param("i", $event_id);
+$phQuery->execute();
+$phQuery->bind_result($programHeadID, $programHeadStatus);
+$phQuery->fetch();
+$phQuery->close();
 
-  $programHeadName = "";
-  $programHeadID   = "";
+$isAssignedPH = ($adviser_id == $programHeadID);
+$isViewingAsProgramHead = ($adviser_id == $programHeadID);
 
-  if ($ph_id) {
-      $orgDb = new mysqli("localhost", "root", "", "orgportal");
-      if (!$orgDb->connect_error) {
-          $phStmt = $orgDb->prepare("SELECT name FROM programhead WHERE id_no = ?");
-          $phStmt->bind_param("i", $ph_id);
-          $phStmt->execute();
-          $phStmt->bind_result($name);
-          if ($phStmt->fetch()) {
-              $programHeadName = $name;
-              $programHeadID   = $ph_id;
-          }
-          $phStmt->close();
-      }
-      $orgDb->close();
-  }
+$programHeadName = "";
 
-  }
+if (!empty($programHeadID)) {
+    $stmt = $adviserDb->prepare("SELECT name FROM adviser WHERE id_no = ?");
+    $stmt->bind_param("i", $programHeadID);
+    $stmt->execute();
+    $stmt->bind_result($programHeadName);
+    $stmt->fetch();
+    $stmt->close();
+}
+
+// ✅ Adviser signer from signature flow (NOT logged-in user)
+$advQuery = $practice->prepare("
+    SELECT signatory_id, status
+    FROM event_signature_flow
+    WHERE event_id = ? AND role = 'Adviser'
+    LIMIT 1
+");
+$advQuery->bind_param("i", $event_id);
+$advQuery->execute();
+$advQuery->bind_result($adviserSignerID, $adviserStatus);
+$advQuery->fetch();
+$advQuery->close();
+
+$adviserSignerName = "";
+if ($adviserSignerID) {
+    $stmt = $adviserDb->prepare("SELECT name FROM adviser WHERE id_no = ?");
+    $stmt->bind_param("i", $adviserSignerID);
+    $stmt->execute();
+    $stmt->bind_result($adviserSignerName);
+    $stmt->fetch();
+    $stmt->close();
+}
+
+$adviserSignaturePath = null;
+
+if ($adviserStatus === 'signed' && !empty($adviserSignerID)) {
+    $stmt = $adviserDb->prepare("
+        SELECT signature 
+        FROM adviser 
+        WHERE id_no = ?
+    ");
+    $stmt->bind_param("i", $adviserSignerID);
+    $stmt->execute();
+    $stmt->bind_result($adviserSignaturePath);
+    $stmt->fetch();
+    $stmt->close();
+}
+$programHeadSignaturePath = null;
+
+/**
+ * Program Head signature rules:
+ * - Program Head POV: always show
+ * - Adviser POV: show ONLY after Program Head signed
+ */
+if (
+    !empty($programHeadID) &&
+    (
+        $isViewingAsProgramHead ||
+        $programHeadStatus === 'signed'
+    )
+) {
+    $stmt = $adviserDb->prepare("
+        SELECT signature 
+        FROM adviser 
+        WHERE id_no = ?
+    ");
+    $stmt->bind_param("i", $programHeadID);
+    $stmt->execute();
+    $stmt->bind_result($programHeadSignaturePath);
+    $stmt->fetch();
+    $stmt->close();
+}
+
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -209,6 +268,29 @@ if (!empty($organizationType)) {
     margin-bottom: 20px;
     max-width: 100%;
   }
+
+  .toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #2ecc71;
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: 8px;
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 9999;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 </style>
 
 <body>
@@ -228,50 +310,49 @@ if (!empty($organizationType)) {
   </nav>
 
   <div class="main-container">
-    <h2>Welcome Adviser: <?php echo htmlspecialchars($adviser['name']); ?></h2>
+    <h2 class="title-request">Event Request — <?php echo htmlspecialchars($eventDetails['event_name'] ?: 'Preview'); ?></h2>
 
-    <input type="hidden" id="request_id" value="<?php echo htmlspecialchars($request_id); ?>">
-    <input type="hidden" id="event_id" value="<?php echo htmlspecialchars($event_id); ?>">
+    <div class="Documents-box">
+      <input type="hidden" id="request_id" value="<?php echo htmlspecialchars($request_id); ?>">
+      <input type="hidden" id="event_id" value="<?php echo htmlspecialchars($event_id); ?>">
 
-    <form method="POST" action="submit_event_drawn_documents.php" enctype="multipart/form-data" id="adviserForm">
-      <input type="hidden" name="request_id" id="form_request_id" value="<?php echo htmlspecialchars($request_id); ?>">
-      <input type="hidden" name="event_id" value="<?php echo htmlspecialchars($event_id); ?>">
-      <input type="hidden" name="role" value="Adviser">
-      <div class="org-details-flex">
-        <div class="org-fields">
-          <input type="text" name="event_name" placeholder="Event Name" value="<?php echo htmlspecialchars($eventDetails['event_name'] ?? ''); ?>" readonly>
-          <input type="text" name="event_location" placeholder="Event Location" value="<?php echo htmlspecialchars($eventDetails['event_location'] ?? ''); ?>" readonly>
-          <input type="time" name="event_time" placeholder="Event Time" value="<?php echo htmlspecialchars($eventDetails['event_time'] ?? ''); ?>" readonly>
-          <input type="date" name="event_date" placeholder="Event Date" value="<?php echo htmlspecialchars($eventDetails['event_date'] ?? ''); ?>" readonly>
-          <input type="text" name="event_course" placeholder="Course/Department" value="<?php echo htmlspecialchars($eventDetails['event_course'] ?? ''); ?>" readonly>
-          <input type="text" name="organization_type" placeholder="Organization Type" value="<?php echo strtoupper($organizationType ?? ''); ?>" readonly>
+      <form method="POST" action="submit_event_drawn_documents.php" enctype="multipart/form-data" id="adviserForm">
+        <input type="hidden" name="request_id" id="form_request_id" value="<?php echo htmlspecialchars($request_id); ?>">
+        <input type="hidden" name="event_id" value="<?php echo htmlspecialchars($event_id); ?>">
+        <input type="hidden" id="current_role" value="<?= $isViewingAsProgramHead ? 'Program Head' : 'Adviser'?>">
+
+        <div class="org-details-flex">
+          <div class="org-fields">
+            <input type="text" name="event_name" placeholder="Event Name" value="<?php echo htmlspecialchars(strtoupper($eventDetails['event_name'])); ?>" readonly>
+            <input type="text" name="event_location" placeholder="Event Location" value="<?php echo htmlspecialchars(strtoupper($eventDetails['event_location'])); ?>" readonly>
+            <input type="time" name="event_time" placeholder="Event Time" value="<?php echo htmlspecialchars($eventDetails['event_time'] ?? ''); ?>" readonly>
+            <input type="date" name="event_date" placeholder="Event Date" value="<?php echo htmlspecialchars($eventDetails['event_date'] ?? ''); ?>" readonly>
+            <input type="text" name="event_course" placeholder="Course/Department" value="<?php echo htmlspecialchars(strtoupper($eventDetails['event_course'])); ?>" readonly>
+            <input type="text" name="organization_type" placeholder="Organization Type" value="<?php echo strtoupper($organizationType ?? ''); ?>" readonly>
+          </div>
         </div>
-      </div>
 
-      <div class="flex-container">
-        <div id="docList" class="doc-list"></div>
-        <div id="docPreview" class="preview-container">
-          <p style="color: #888;">Select a document to preview it here.</p>
+        <div class="flex-container">
+          <div id="docList" class="doc-list"></div>
+          <div id="docPreview" class="preview-container">
+            <p style="color: #888;">Select a document to preview it here.</p>
+          </div>
         </div>
-      </div>
 
-      <button type="button" id="submitBtn">Submit Documents</button>
-      <button type="button" id="rejectBtn" style="background:#e74c3c;color:#fff;">Reject Documents</button>
-
-      <div class="select-approvers-wrapper">
-        <h4 style="font-family:Poppins;margin:10px 0;">Select Signatories</h4>
-        <div class="select-approvers">
-          <!-- president -->
-          <div class="signatory-box">
+        <div class="select-approvers-wrapper">
+          <h4 style="font-family:Poppins;margin:10px 0;">Select Signatories</h4>
+          <div class="select-approvers">
+            <!-- president -->
+            <div class="signatory-card">
               <div class="signature-placeholder" id="president-signature-box"
                   onclick="<?= $presidentSigned ? '' : "triggerFileInput('president')" ?>">
 
                   <?php if ($presidentSigned && !empty($presidentSignedSignature)): ?>
                       <!-- SHOW SIGNED PRESIDENT SIGNATURE -->
-                      <img src="<?= htmlspecialchars($presidentSignedSignature) ?>" style="width:100px; height:auto; display:block; margin:auto;">
+                      <img src="<?= htmlspecialchars($presidentSignedSignature) ?>">
                   
                   <?php elseif ($officerRole === 'President' && !empty($signaturePath)): ?>
-                      <img src="<?= htmlspecialchars($signaturePath) ?>" style="width:100px; height:auto; display:block; margin:auto;">
+                      <img src="<?= htmlspecialchars($signaturePath) ?>">
     
                   <?php else: ?>
                       <span>+</span>
@@ -279,102 +360,150 @@ if (!empty($organizationType)) {
                   <input type="file" id="president_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'president')" <?= $presidentSigned ? 'disabled' : '' ?>>
               </div>
 
-              <div class="input-group">
+              <div class="sign-info" style="width:100%;">
                   <input list="presidentList" id="president_name" name="president_name" placeholder="Select President"autocomplete="off" value="<?= $presidentSigned ? htmlspecialchars($presidentSignedName) : ($officerRole === 'President' ? htmlspecialchars($officerName) : '') ?>" <?= ($presidentSigned || $officerRole === 'President') ? 'readonly' : '' ?>>
                   <input type="hidden" id="president_id"name="president_id" value="<? $presidentSigned ? htmlspecialchars($presidentSignedID) : ($officerRole === 'President' ? htmlspecialchars($student_id) : '') ?>">
                   <datalist id="presidentList"></datalist>
+                  <div class="role">President</div>
               </div>
-          </div>
-          <!-- adviser-->
-          <div class="signatory-box">
-            <div class="signature-placeholder" id="adviser-signature-box" onclick="triggerFileInput('adviser')">
-              <?php if (!empty($adviser['signature'])): ?>
-                <img src="<?php echo htmlspecialchars($adviser['signature']); ?>" alt="Signature" style="width:100px; height:auto; display:block; margin:auto;">
-              <?php else: ?>
-                <span>+</span>
-              <?php endif; ?>
-              <input type="file" id="adviser_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'adviser')">
             </div>
-            <div class="input-group">
-              <input type="text" 
-                    id="adviser_name" 
-                    name="adviser_name" 
-                    placeholder="Select Adviser" 
-                    autocomplete="off"
-                    value="<?php echo htmlspecialchars($adviser['name']); ?>"
+            <!-- adviser-->
+            <?php
+            $isAssignedAdviser = ($adviser_id == $adviserSignerID);
+            ?>
+
+            <div class="signatory-card">
+              <div class="signature-placeholder"
+                <?= $isAssignedAdviser ? "onclick=\"triggerFileInput('adviser')\"" : '' ?>>
+
+                <?php if (!empty($adviserSignaturePath)): ?>
+                  <img src="<?= htmlspecialchars($adviserSignaturePath) ?>">
+                <?php else: ?>
+                  <span><?= $isAssignedAdviser ? 'Click "Approve" to sign' : 'Pending' ?></span>
+                <?php endif; ?>
+
+                <?php if ($isAssignedAdviser): ?>
+                  <input type="file"
+                    id="adviser_file"
+                    accept="image/*"
+                    style="display:none"
+                    onchange="previewSignature(this, 'adviser')">
+                <?php endif; ?>
+              </div>
+            
+              <div class="sign-info" style="width:100%;">
+                <input type="text"
+                  value="<?= htmlspecialchars($adviserSignerName) ?>"
+                  readonly>
+                <input type="hidden" name="adviser_id" value="<?= $adviserSignerID ?>">
+                <div class="role">Adviser</div>
+              </div>
+            </div>
+
+            <!-- program head-->
+            <?php
+            $isAssignedPH = ($adviser_id == $programHeadID);
+            ?>
+
+            <?php if ($programHeadID): ?>
+            <div class="signatory-card">
+              <div class="signature-placeholder"
+                <?= $isAssignedPH ? "onclick=\"triggerFileInput('programhead')\"" : '' ?>>
+
+                <?php if (!empty($programHeadSignaturePath)): ?>
+                  <img src="<?= htmlspecialchars($programHeadSignaturePath) ?>">
+                <?php else: ?>
+                  <span><?= $isAssignedPH ? '+' : 'Pending' ?></span>
+                <?php endif; ?>
+
+                <?php if ($isAssignedPH): ?>
+                  <input type="file"
+                    id="programhead_file"
+                    accept="image/*"
+                    style="display:none"
+                    onchange="previewSignature(this, 'programhead')">
+                <?php endif; ?>
+              </div>
+
+              <div class="sign-info" style="width:100%;">
+                <input type="text"
+                    value="<?= htmlspecialchars($programHeadName) ?>"
                     readonly>
-              <input type="hidden" 
-                    id="adviser_id" 
-                    name="adviser_id" 
-                    value="<?php echo htmlspecialchars($adviser['id_no']); ?>">
-              <h4>Adviser</h4>
-              <datalist id="adviserList"></datalist>
+                <input type="hidden" name="programhead_id" value="<?= $programHeadID ?>">
+                <div class="role">Program Head</div>
+              </div>
             </div>
-          </div>
-          <!-- program head-->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('programhead')">
-              <span>+</span>
-              <input type="file" id="ph_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'programhead')">
-            </div>
-            <div class="input-group">
-              <input list="programheadList" 
-                id="programhead_name" 
-                name="programhead_name" 
-                placeholder="Select Program Head" 
-                autocomplete="off"
-                value="<?= htmlspecialchars($programHeadName) ?>"
-                <?= !empty($programHeadName) ? 'readonly' : '' ?>>
+            <?php endif; ?>
+            <!-- dean -->
+            <div class="signatory-card">
+              <div class="signature-placeholder" onclick="triggerFileInput('dean')">
+                <span>Pending</span>
+                <input type="file" id="dean_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'dean')">
+              </div>
 
-              <input type="hidden" 
-                id="programhead_id" 
-                name="programhead_id" 
-                value="<?= htmlspecialchars($programHeadID) ?>">
-
-              <datalist id="programheadList"></datalist>
+              <div class="sign-info" style="width:100%;">
+                <input  type="text" id="dean_name" name="dean_name" value="<?php echo htmlspecialchars($dean['name']); ?>" readonly>
+                <input type="hidden" id="dean_id" name="dean_id" value="<?php echo htmlspecialchars($dean['id_no']); ?>">
+                <div class="role">Dean</div>
+              </div>
             </div>
-          </div>
-          <!-- dean -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('dean')">
-              <span>+</span>
-              <input type="file" id="dean_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'dean')">
+            <!-- osa -->
+            <div class="signatory-card">
+              <div class="signature-placeholder" onclick="triggerFileInput('osa')">
+                <span>Pending</span>
+                <input type="file" id="osa_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'osa')">
+              </div>
+              <div class="sign-info" style="width:100%;">
+                <input  type="text" id="osa_name" name="osa_name" value="<?php echo htmlspecialchars($osa['name']); ?>" readonly>
+                <input type="hidden" id="osa_id" name="osa_id" value="<?php echo htmlspecialchars($osa['id_no']); ?>">
+                <datalist id="osaList"></datalist>
+                <div class="role">OSA</div>
+              </div>
             </div>
-
-            <div class="input-group">
-              <input  type="text" id="dean_name" name="dean_name" value="<?php echo htmlspecialchars($dean['name']); ?>" readonly>
-              <input type="hidden" id="dean_id" name="dean_id" value="<?php echo htmlspecialchars($dean['id_no']); ?>">
-              <h4>Dean</h4>
-            </div>
-          </div>
-          <!-- osa -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('osa')">
-              <span>+</span>
-              <input type="file" id="osa_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'osa')">
-            </div>
-            <div class="input-group">
-              <input  type="text" id="osa_name" name="osa_name" value="<?php echo htmlspecialchars($osa['name']); ?>" readonly>
-              <input type="hidden" id="osa_id" name="osa_id" value="<?php echo htmlspecialchars($osa['id_no']); ?>">
-              <datalist id="osaList"></datalist>
-            </div>
-          </div>
-          <!-- vp -->
-          <div class="signatory-box">
-            <div class="signature-placeholder" onclick="triggerFileInput('vp')">
-              <span>+</span>
-              <input type="file" id="vp_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'vp')">
-            </div>
-            <div class="input-group">
-              <input  type="text" id="vp_name" name="vp_name" value="<?php echo htmlspecialchars($vp['name']); ?>" readonly>
-              <input type="hidden" id="vp_id" name="vp_id" value="<?php echo htmlspecialchars($vp['id_no']); ?>">
-              <h4>VP Director</h4>
-              <datalist id="vpList"></datalist>
+            <!-- vp -->
+            <div class="signatory-card">
+              <div class="signature-placeholder" onclick="triggerFileInput('vp')">
+                <span>Pending</span>
+                <input type="file" id="vp_file" accept="image/*" style="display:none" onchange="previewSignature(this, 'vp')">
+              </div>
+              <div class="sign-info" style="width:100%;">
+                <input  type="text" id="vp_name" name="vp_name" value="<?php echo htmlspecialchars($vp['name']); ?>" readonly>
+                <input type="hidden" id="vp_id" name="vp_id" value="<?php echo htmlspecialchars($vp['id_no']); ?>">
+                <datalist id="vpList"></datalist>
+                <div class="role">Branch Director</div>
+              </div>
             </div>
           </div>
         </div>
+
+        <div class="button-row">
+          <button type="button" id="submitBtn" class="btn primary">Approve & Sign Documents</button>
+          <button type="button" id="rejectBtn" class="btn primary" style="background:#e74c3c;color:#fff;">Reject Documents</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div id="rejectModal" class="reject-modal">
+    <div class="reject-modal-content" style="max-width:500px;">
+      <h2>Reject Event Documents</h2>
+      <p>Please provide comments or suggestions for revision.</p>
+
+      <textarea
+        id="rejectComment"
+        rows="6"
+        placeholder="Enter comments and suggestions..."
+        style="width:100%; padding:10px; font-family:Poppins;"
+      ></textarea>
+
+      <div style="margin-top:15px; text-align:right;">
+        <button type="button" onclick="closeRejectModal()">Cancel</button>
+        <button type="button" onclick="submitRejection()" style="background:#e74c3c;color:#fff;">
+          Submit Rejection
+        </button>
       </div>
-    </form>
+    </div>
   </div>
 
     <!-- signature modal -->
@@ -391,6 +520,10 @@ if (!empty($organizationType)) {
       <label>Or upload signature image:</label>
       <input type="file" id="uploadSignature" accept="image/*">
     </div>
+  </div>
+
+  <div id="successToast" class="toast">
+    <span id="toastMessage"></span>
   </div>
 
   <script>
@@ -532,7 +665,7 @@ if (!empty($organizationType)) {
     console.log("Submit clicked with:", { requestId, eventId }); // ✅ DEBUG
 
     if (!annotationsStore || Object.keys(annotationsStore).length === 0) {
-      alert("No documents to submit.");
+      alert("View all documents first.");
       return;
     }
 
@@ -561,7 +694,8 @@ if (!empty($organizationType)) {
         const formData = new FormData();
         formData.append("request_id", requestId);
         formData.append("event_id", eventId);
-        formData.append("role", "Adviser");
+        const role = document.getElementById("current_role").value;
+        formData.append("role", role);
         formData.append("original_path", path);
         formData.append("final_pdf", finalBlob, path.split('/').pop());
 
@@ -585,7 +719,8 @@ if (!empty($organizationType)) {
       }
     }
 
-    alert("All documents submitted!");
+    const role = document.getElementById("current_role").value;
+    showSuccessToast(`${role} approval completed successfully.`);
     loadDocs();
     document.getElementById("docPreview").innerHTML = "";
   });
@@ -596,7 +731,8 @@ if (!empty($organizationType)) {
     const requestId = document.getElementById("request_id").value;
     const formData = new FormData();
     formData.append("request_id", requestId);
-    formData.append("role", "Adviser");
+    const role = document.getElementById("current_role").value;
+    formData.append("role", role);
 
     if (!currentPDFPath || Object.keys(canvasRefs).length === 0) {
       alert("No annotations to save.");
@@ -646,25 +782,65 @@ if (!empty($organizationType)) {
       });
     }
 
-    document.getElementById("rejectBtn").addEventListener("click", function() {
-      if (!confirm("Are you sure you want to reject and reset all submitted documents for this request?")) return;
+    document.getElementById("rejectBtn").addEventListener("click", () => {
+      document.getElementById("rejectModal").style.display = "flex";
+    });
+
+    function closeRejectModal() {
+      document.getElementById("rejectModal").style.display = "none";
+      document.getElementById("rejectComment").value = "";
+    }
+
+    function submitRejection() {
+      const comment = document.getElementById("rejectComment").value.trim();
       const requestId = document.getElementById("request_id").value;
       const eventId = document.getElementById("event_id").value;
-      fetch("reject_documents.php", {
+      const role = document.getElementById("current_role").value;
+
+      if (!comment) {
+        alert("Please enter comments or suggestions.");
+        return;
+      }
+
+      fetch("reject_events_documents.php", {
         method: "POST",
-        body: new URLSearchParams({ request_id: requestId, event_id: eventId })
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          request_id: requestId,
+          event_id: eventId,
+          role: role,
+          comment: comment
+        })
       })
-        .then(res => res.text())
-        .then(msg => {
-          alert(msg);
+      .then(res => res.json())
+      .then(result => {
+        if (result.status === "success") {
+          showSuccessToast("Documents rejected successfully.");
+          closeRejectModal();
           loadDocs();
           document.getElementById("docPreview").innerHTML = "";
-        })
-        .catch(err => {
-          alert("Failed to reject documents.");
-          console.error(err);
-        });
-    });
+        } else {
+          alert(result.message || "Rejection failed.");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to submit rejection.");
+      });
+    }
+
+    function showSuccessToast(message) {
+      const toast = document.getElementById("successToast");
+      const text = document.getElementById("toastMessage");
+
+      text.textContent = message;
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
   </script>
 
   <script>

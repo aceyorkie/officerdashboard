@@ -1,11 +1,24 @@
 <?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
+ini_set('log_errors', 1);
+ini_set('error_log', __DIR__ . '/event_error.log');
 
 session_start();
-$officer_id = $_SESSION['id_no'] ?? null;
+$submitter_id = null;
+$submitter_role = null;
 
-if (!$officer_id) {
+if (isset($_SESSION['id_no'])) {
+    $submitter_id = $_SESSION['id_no'];
+    $submitter_role = 'Officer';
+}
+
+if (isset($_SESSION['adviser_id'])) {
+    $submitter_id = $_SESSION['adviser_id'];
+    $submitter_role = 'Adviser';
+}
+
+if (!$submitter_id || !$submitter_role) {
     header("Location: ../officerLogin.php");
     exit();
 }
@@ -20,13 +33,21 @@ if ($orgConn->connect_error) die("orgportal Connection failed.");
 require_once '../notification.php';
 
 /* GET OFFICER NAME */
-$officer_name = "";
-$stmt = $orgConn->prepare("SELECT name FROM officer WHERE id_no = ?");
-$stmt->bind_param("i", $officer_id);
+$submitter_name = '';
+
+if ($submitter_role === 'Officer') {
+    $stmt = $orgConn->prepare("SELECT name FROM officer WHERE id_no = ?");
+} else {
+    $stmt = $orgConn->prepare("SELECT name FROM adviser WHERE id_no = ?");
+}
+
+$stmt->bind_param("s", $submitter_id);
 $stmt->execute();
-$stmt->bind_result($officer_name);
+$stmt->bind_result($submitter_name);
 $stmt->fetch();
 $stmt->close();
+
+error_log("Submitter Name: " . ($submitter_name ?: 'EMPTY'));
 
 /* PROCESS FORM */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -37,6 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $event_id = $conn->insert_id;
     $master->close();
 
+    error_log("Event created with ID: $event_id");
+
     /* SIGNATORIES (read from submitted form) */
     $president_id_submitted = $_POST['president_id'] ?? null; // new
     $adviser_id     = $_POST['adviser_id'] ?? null;
@@ -45,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $vp_id          = $_POST['vp_id'] ?? null;
     $osa_id         = $_POST['osa_id'] ?? null;
 
-    $request_id = $officer_id;
+    $request_id = $_POST['request_id'];
 
     /* DOCUMENT TYPES */
     $doc_types = [
@@ -143,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($roles as $role) {
             $sign_id = $roleID[$role] ?? null;
 
-            $status = ($role === "President" && $sign_id == $officer_id) ? "signed" : "waiting";
+            $status = ($role === "President" && $sign_id == $submitter_id) ? "signed" : "pending";
 
             if ($sign_id) {
                 $stmt = $conn->prepare("
@@ -151,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (event_id, request_id, role, sequence_order, status, signatory_id)
                     VALUES (?, ?, ?, ?, ?, ?)
                 ");
-                $stmt->bind_param("iisisi",
+                $stmt->bind_param("issisi",
                     $event_id, $request_id, $role,
                     $order, $status, $sign_id
                 );
@@ -190,12 +213,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         "OSA" => $osa_id
     ];
 
+    // foreach ($rolesToNotify as $role => $id) {
+
+    //     if ($id == $submitter_id) {
+    //         continue;
+    //     }
+    //     if (!empty($id) && !empty($submitter_name)) {
+    //         sendNotification(
+    //             $id,
+    //             $role,
+    //             $request_id,
+    //             $submitter_name,
+    //             $submitter_role,
+    //             null,
+    //             $event_id
+    //         );
+    //     }
+    // }
+
+    error_log("---- NOTIFICATION LOOP START ----");
+
     foreach ($rolesToNotify as $role => $id) {
-        // only notify when an ID is present and we know who submitted
-        if (!empty($id) && $officer_name) {
-            sendNotification($id, $role, $request_id, $officer_name, $event_id);
+
+        error_log("Role: $role | Target ID: " . ($id ?? 'NULL'));
+
+        if (empty($id)) {
+            error_log("SKIPPED — empty target ID");
+            continue;
         }
+
+        if ((string)$id === (string)$submitter_id) {
+            error_log("SKIPPED self notification");
+            continue;
+        }
+
+        if (empty($submitter_name)) {
+            error_log("SKIPPED — empty submitter name");
+            continue;
+        }
+
+        error_log("CALLING sendNotification()");
+
+        sendNotification(
+            $id,
+            $role,
+            (int)$request_id,
+            $submitter_name,
+            $submitter_role,
+            null,
+            (int)$event_id
+        );
     }
+
+    error_log("---- NOTIFICATION LOOP END ----");
 
     /* STORE EVENT INFO */
     $db = $orgConn;
@@ -204,14 +274,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($purpose === "Institutional") {
         $insert = $db->prepare("
             INSERT INTO institutional_events
-            (event_id, request_id, event_name, event_location, event_time, event_date, event_course, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
+            (event_id, request_id, event_name, event_location, event_time, event_date, event_course, organization, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')
         ");
         $insert->bind_param(
-            "iisssss",
+            "iissssss",
             $event_id, $request_id,
             $_POST['event_name'], $_POST['event_loc'],
-            $_POST['event_time'], $_POST['event_date'], $_POST['event_course']
+            $_POST['event_time'], $_POST['event_date'], $_POST['event_course'], $_POST['event_org']
         );
     } else {
         $insert = $db->prepare("

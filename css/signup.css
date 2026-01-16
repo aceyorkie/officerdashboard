@@ -1,0 +1,167 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f4f6f9, #eef1f5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0;
+}
+
+/* ===== FORM CARD ===== */
+.form-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+    padding: 40px 35px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+}
+
+/* Logo */
+.logo {
+    width: 220px;
+    margin-bottom: 20px;
+}
+
+/* Titles */
+.form-container h2 {
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: #333;
+}
+
+.form-subtitle {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+/* Fields */
+.field {
+    margin-bottom: 14px;
+}
+
+.form-container input,
+.form-container select {
+    width: 100%;
+    padding: 14px 14px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background-color: #fff;
+}
+
+.form-container input::placeholder {
+    color: #aaa;
+}
+
+/* Focus */
+.form-container input:focus,
+.form-container select:focus {
+    outline: none;
+    border-color: maroon;
+    box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.15);
+}
+
+/* Select */
+.form-container select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23999' d='M5.5 7l4.5 4.5L14.5 7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 40px;
+    margin-bottom: 14px;
+}
+
+/* Button */
+.form-container input[type="submit"] {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, maroon, #B33838);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-container input[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(179, 56, 56, 0.35);
+}
+
+/* ===== FORM GRID ===== */
+.form-row {
+    margin-bottom: 14px;
+}
+
+.form-row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Ensure inputs fill grid */
+.form-row input,
+.form-row select {
+    width: 100%;
+}
+
+/* Mobile: stack everything */
+@media (max-width: 520px) {
+    .form-row.two {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 520px) {
+    .form-container {
+        padding: 30px 25px;
+    }
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #999;
+    display: flex;
+    align-items: center;
+    transition: color 0.25s ease;
+}
+
+.toggle-password:hover {
+    color: maroon;
+}
+
+.toggle-password svg {
+    pointer-events: none;
+}
+
+/* Add padding so text doesn't overlap icon */
+.password-wrapper input {
+    padding-right: 42px;
+}

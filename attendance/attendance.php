@@ -54,11 +54,7 @@ $conn->close();
             <a href="/officerDashboardCopy/GMITSofficer.php">Home</a>
             <a href="/officerDashboardCopy/GMITSmembers.php">Members</a>
             <a href="/officerDashboardCopy/archives/archive.php">Archives</a>
-            <a href="/officerDashboardCopy/about/about.php">About</a>
             <a href="/officerDashboardCopy/calendar/calendar.php">Calendar</a>
-        </div>
-        <div class="nav-right">
-            <a href="#profile" onclick="profile()">Profile</a>
         </div>
     </nav>
 
@@ -102,6 +98,10 @@ $conn->close();
         <?php endif; ?>
         </tbody>
     </table>
+
+    <div>
+        <button class="button">Evaluation</button>
+    </div>
 
     <script>
         function onScanSuccess(decodedText, decodedResult) {

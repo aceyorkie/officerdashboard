@@ -1,9 +1,24 @@
+html, body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f5f5f5;
+    padding: 20px;
+}
 nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 20px;
-    font-family: 'Poppins', sans-serif;
+    padding: 18px 25px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    margin-bottom: 30px;
 }
 
 .nav-left .logo {
@@ -15,29 +30,20 @@ nav {
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    justify-content: center;
+    gap: 20px;
 }
 
 .nav-center a,
 .nav-right a {
-    color: rgb(0, 0, 0);
+    color: #333;
+    font-weight: 500;
     text-decoration: none;
-    margin: 0 15px;
+    transition: 0.3s ease;
 }
 
+.nav-center a:hover,
 .nav-right a:hover {
-    color: #7b0000;
-}
-
-.nav-center a:hover {
-    color: #7b0000;
-}
-
-/* ==== GLOBAL ===== */
-body {
-  margin: 0;
-  font-family: "Poppins", sans-serif;
-  background: #f9f9f9;
+    color: #bc0000;
 }
 
 .logo{
@@ -73,13 +79,12 @@ h2{
 }
     
 .org-fields input[type="text"], .org-fields input[type="time"], .org-fields input[type="date"]{
-      width:100%; 
-      padding:12px 14px; 
-      border:1px solid #e6e6e6;
-      border-radius:8px;
-      background:#fbfbfb;
-    }
-    /* file list and preview */
+    padding:12px 14px; 
+    border:1px solid #e6e6e6;
+    border-radius:8px;
+    background:#fbfbfb;
+}
+/* file list and preview */
 .flex-container{
     display:flex;
     gap:22px;
@@ -201,4 +206,28 @@ h2{
     .org-fields{grid-template-columns:1fr}
     .flex-container{flex-direction:column}
     .select-approvers{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width: 992px) {
+
+    nav {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .nav-center {
+        position: static;
+        transform: none;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+    .nav-right a {
+        margin: 0 10px;
+    }
+
+    h1 {
+        font-size: 40px;
+        width: auto;
+    }
 }

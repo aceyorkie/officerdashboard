@@ -7,9 +7,9 @@ if (!isset($_SESSION['id_no'])) {
 }
 
 $host = 'localhost';
-$user = 'if0_37944662';
+$user = 'root';
 $password = '';
-$dbname = 'if0_37944662_orgportal';
+$dbname = 'orgportal';
 
 $conn = new mysqli($host, $user, $password, $dbname);
 

@@ -13,36 +13,62 @@ if ($conn->connect_error) {
 /**************************************
  * NOTIFICATION FOR SPECIFIC PERSON
  **************************************/
-function sendNotification($recipient_id, $recipient_role, $request_id, $officer_name, $event_id = null) {
+function sendNotification(
+    $recipient_id,
+    $recipient_role,
+    $request_id,
+    $submitter_name,
+    $submitter_role,
+    $org_id = null,
+    $event_id = null
+) {
     global $conn;
 
-    $logPath = "C:/xampp/htdocs/officerDashboardCopy/notif_debug.log";
+    /* ---- TYPE SAFETY ---- */
+    $recipient_id = (int)$recipient_id;
+    $request_id   = (int)$request_id;
+    $event_id     = $event_id !== null ? (int)$event_id : null;
+    $org_id       = $org_id !== null ? (int)$org_id : null;
 
-    $log = "📣 sendNotification CALLED\n";
-    $log .= "RecipientID: $recipient_id | Role: $recipient_role | ReqID: $request_id | EventID: $event_id | Officer: $officer_name\n";
+    error_log("sendNotification() ENTERED");
+    error_log("Recipient ID: $recipient_id | Role: $recipient_role | Request: $request_id | Event: " . ($event_id ?? 'NULL'));
 
-    /* CHECK IF EXISTS */
+    /* ---- EXISTS CHECK ---- */
     if ($event_id === null) {
-        // ACCREDITATION — event_id IS NULL
+
         $check = $conn->prepare("
             SELECT COUNT(*) 
-            FROM notifications 
-            WHERE recipient_id = ? 
-              AND recipient_role = ? 
+            FROM notifications
+            WHERE recipient_id = ?
+              AND recipient_role = ?
               AND request_id = ?
+              AND org_id = ?
               AND event_id IS NULL
         ");
-        $check->bind_param("isi", $recipient_id, $recipient_role, $request_id);
+
+        if (!$check) {
+            error_log("Prepare failed (exists check): " . $conn->error);
+            return;
+        }
+
+        $check->bind_param("isii", $recipient_id, $recipient_role, $request_id, $org_id);
+
     } else {
-        // EVENT — event_id IS USED
+
         $check = $conn->prepare("
             SELECT COUNT(*) 
-            FROM notifications 
-            WHERE recipient_id = ? 
-              AND recipient_role = ? 
+            FROM notifications
+            WHERE recipient_id = ?
+              AND recipient_role = ?
               AND request_id = ?
               AND event_id = ?
         ");
+
+        if (!$check) {
+            error_log("Prepare failed (exists check): " . $conn->error);
+            return;
+        }
+
         $check->bind_param("isii", $recipient_id, $recipient_role, $request_id, $event_id);
     }
 
@@ -51,75 +77,90 @@ function sendNotification($recipient_id, $recipient_role, $request_id, $officer_
     $check->fetch();
     $check->close();
 
-    if ($exists == 0) {
-
-        $message = "Officer $officer_name submitted documents for request #$request_id.";
-
-        if ($event_id === null) {
-            // ACCREDITATION INSERT
-            $stmt = $conn->prepare("
-                INSERT INTO notifications 
-                (recipient_id, recipient_role, request_id, event_id, message, status) 
-                VALUES (?, ?, ?, NULL, ?, 'unread')
-            ");
-            $stmt->bind_param("isis", $recipient_id, $recipient_role, $request_id, $message);
-        } else {
-            // EVENT INSERT
-            $stmt = $conn->prepare("
-                INSERT INTO notifications 
-                (recipient_id, recipient_role, request_id, event_id, message, status) 
-                VALUES (?, ?, ?, ?, ?, 'unread')
-            ");
-            $stmt->bind_param("isiis", $recipient_id, $recipient_role, $request_id, $event_id, $message);
-        }
-
-        if (!$stmt->execute()) {
-            $log .= "❌ Insert error: " . $stmt->error . "\n";
-        } else {
-            $log .= "✅ Notification inserted\n";
-        }
-
-        $stmt->close();
-    } else {
-        $log .= "⏩ Skipped — already exists\n";
+    if ($exists > 0) {
+        error_log("Notification already exists — SKIPPED");
+        return;
     }
 
-    file_put_contents($logPath, $log . "\n", FILE_APPEND);
+    /* ---- INSERT ---- */
+    $message = "$submitter_role $submitter_name submitted documents for request #$request_id.";
+
+    if ($event_id === null) {
+
+        $stmt = $conn->prepare("
+            INSERT INTO notifications
+            (recipient_id, recipient_role, request_id, org_id, event_id, message, status)
+            VALUES (?, ?, ?, ?, NULL, ?, 'unread')
+        ");
+
+        if (!$stmt) {
+            error_log("Prepare failed (insert): " . $conn->error);
+            return;
+        }
+
+        $stmt->bind_param("isiis", $recipient_id, $recipient_role, $request_id, $org_id, $message);
+
+    } else {
+
+        $stmt = $conn->prepare("
+            INSERT INTO notifications
+            (recipient_id, recipient_role, request_id, event_id, message, status)
+            VALUES (?, ?, ?, ?, ?, 'unread')
+        ");
+
+        if (!$stmt) {
+            error_log("Prepare failed (insert): " . $conn->error);
+            return;
+        }
+
+        $stmt->bind_param("isiss", $recipient_id, $recipient_role, $request_id, $event_id, $message);
+    }
+
+    if (!$stmt->execute()) {
+        error_log("Notification insert FAILED: " . $stmt->error);
+    } else {
+        error_log("Notification inserted successfully");
+    }
+
+    $stmt->close();
 }
 
 /**************************************
- * NOTIFICATION FOR A ROLE (Dean/VP/OSA)
+ * NOTIFICATION FOR ROLE (Dean/VP/OSA)
  **************************************/
-function sendRoleNotification($recipient_role, $request_id, $officer_name, $event_id = null) {
+function sendRoleNotification($recipient_role, $request_id, $officer_name, $org_id = null, $event_id = null) {
     global $conn;
 
-    $logPath = "C:/xampp/htdocs/officerDashboardCopy/notif_debug.log";
+    $request_id = (int)$request_id;
+    $event_id   = $event_id !== null ? (int)$event_id : null;
+    $org_id     = $org_id !== null ? (int)$org_id : null;
 
-    $log = "📣 sendRoleNotification CALLED\n";
-    $log .= "Role: $recipient_role | Request: $request_id | EventID: $event_id | Officer: $officer_name\n";
+    error_log("sendRoleNotification() ENTERED | Role: $recipient_role");
 
-    /* CHECK IF EXISTS */
     if ($event_id === null) {
-        // ACCREDITATION ROLE NOTIF
+
         $check = $conn->prepare("
-            SELECT COUNT(*) 
-            FROM notifications 
-            WHERE recipient_id IS NULL 
-              AND recipient_role = ? 
-              AND request_id = ? 
+            SELECT COUNT(*)
+            FROM notifications
+            WHERE recipient_id IS NULL
+              AND recipient_role = ?
+              AND request_id = ?
               AND event_id IS NULL
         ");
+
         $check->bind_param("si", $recipient_role, $request_id);
+
     } else {
-        // EVENT ROLE NOTIF
+
         $check = $conn->prepare("
-            SELECT COUNT(*) 
-            FROM notifications 
-            WHERE recipient_id IS NULL 
-              AND recipient_role = ? 
-              AND request_id = ? 
+            SELECT COUNT(*)
+            FROM notifications
+            WHERE recipient_id IS NULL
+              AND recipient_role = ?
+              AND request_id = ?
               AND event_id = ?
         ");
+
         $check->bind_param("sii", $recipient_role, $request_id, $event_id);
     }
 
@@ -128,33 +169,39 @@ function sendRoleNotification($recipient_role, $request_id, $officer_name, $even
     $check->fetch();
     $check->close();
 
-    if ($exists == 0) {
-
-        $message = "Officer $officer_name submitted documents for request #$request_id.";
-
-        if ($event_id === null) {
-            // ACCREDITATION insert
-            $stmt = $conn->prepare("
-                INSERT INTO notifications 
-                (recipient_id, recipient_role, request_id, event_id, message, status) 
-                VALUES (NULL, ?, ?, NULL, ?, 'unread')
-            ");
-            $stmt->bind_param("sis", $recipient_role, $request_id, $message);
-        } else {
-            // EVENT insert
-            $stmt = $conn->prepare("
-                INSERT INTO notifications 
-                (recipient_id, recipient_role, request_id, event_id, message, status) 
-                VALUES (NULL, ?, ?, ?, ?, 'unread')
-            ");
-            $stmt->bind_param("siis", $recipient_role, $request_id, $event_id, $message);
-        }
-
-        $stmt->execute();
-        $stmt->close();
+    if ($exists > 0) {
+        error_log("Role notification already exists — SKIPPED");
+        return;
     }
 
-    file_put_contents($logPath, $log . "\n", FILE_APPEND);
-}
+    $message = "Officer $officer_name submitted documents for request #$request_id.";
 
-?>
+    if ($event_id === null) {
+
+        $stmt = $conn->prepare("
+            INSERT INTO notifications
+            (recipient_id, recipient_role, request_id, org_id, event_id, message, status)
+            VALUES (NULL, ?, ?, ?, NULL, ?, 'unread')
+        ");
+
+        $stmt->bind_param("siis", $recipient_role, $request_id, $org_id, $message);
+
+    } else {
+
+        $stmt = $conn->prepare("
+            INSERT INTO notifications
+            (recipient_id, recipient_role, request_id, event_id, message, status)
+            VALUES (NULL, ?, ?, ?, ?, 'unread')
+        ");
+
+        $stmt->bind_param("siis", $recipient_role, $request_id, $event_id, $message);
+    }
+
+    if (!$stmt->execute()) {
+        error_log("Role notification insert FAILED: " . $stmt->error);
+    } else {
+        error_log("Role notification inserted");
+    }
+
+    $stmt->close();
+}
